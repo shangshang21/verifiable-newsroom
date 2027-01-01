@@ -18,6 +18,27 @@ export function startGuidedReview(desk) {
   if(!issue.ok)return issue;
   desk.state=draft.getState();return {ok:true};
 }
+/** Hands-on historical exercise, not a generated report or a blind benchmark.
+ * A misleading proposed angle is filed only as a review issue, never as a fact.
+ * Every quotation below is a literal fragment of the existing dated sources.
+ */
+export function startHistoricalReview(desk) {
+  if(!emptyCase(desk.state))return {ok:false,reason:"A working copy already exists. Save it and reset the desk before starting the historical exercise."};
+  const draft=new Newsroom();
+  const topic=draft.setTopic(NASA_CASE.title+" [historical review exercise]");
+  if(!topic.ok)return topic;
+  for(const source of NASA_CASE.sources){const r=draft.addSource(source);if(!r.ok)return r}
+  const claims=[
+    {claim:"Orion completed a parachute-assisted splashdown in the Pacific Ocean.",sourceId:"S2",quote:"completed a parachute-assisted splashdown in the Pacific Ocean"},
+    {claim:"Orion spent 25.5 days in space before returning to Earth.",sourceId:"S3",quote:"Orion spent 25.5 days in space before returning to Earth"}
+  ];
+  for(const claim of claims){const r=draft.addClaim(claim);if(!r.ok)return r}
+  const issue=draft.addIssue({kind:"contradiction",description:"An unverified proposed angle calls Artemis I a crewed Orion flight. Check the dated launch record S1. Would the source support that wording? Document your editorial decision and the exact evidence in your own words before approving the draft.",sourceId:"S1",quote:"carrying the uncrewed Orion spacecraft"});
+  if(!issue.ok)return issue;
+  const timingIssue=draft.addIssue({kind:"contradiction",description:"A second unverified proposed angle says Orion splashed down at 12:39 EST after 26 full days. Compare the splashdown record S2 with the mission timeline S3. Record what the cited sources support and what wording you would reject.",sourceId:"S2",quote:"12:40 EST"});
+  if(!timingIssue.ok)return timingIssue;
+  desk.state=draft.getState();return {ok:true};
+}
 export function guidedReviewStatus(s) {
   if(emptyCase(s))return "No case loaded.";
   const open=s.issues.filter(i=>i.status==="open").length;
@@ -92,7 +113,7 @@ function syncIssueForm(){const kind=$("issue-kind"),source=$("issue-source"),quo
 export function refresh(){
   if(!$("topic-status"))return;
   const s=workspace.getState();persist();
-  if($("guided-review-status"))$("guided-review-status").textContent=guidedReviewStatus(s);
+  for(const id of ["guided-review-status","historical-review-status"]){if($(id))$(id).textContent=guidedReviewStatus(s);}
   $("topic-status").textContent=s.topic||"Untitled investigation";
   $("source-num").textContent=String(s.sources.length).padStart(2,"0");
   $("claim-num").textContent=String(s.claims.length).padStart(2,"0");
@@ -129,8 +150,26 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("issue-kind")?.addEventListener("change",syncIssueForm);$("issue-source")?.addEventListener("change",syncIssueForm);$("issue-quote")?.addEventListener("input",syncIssueForm);
   $("archive-query")?.addEventListener("input",renderArchive);
   $("guided-review-start")?.addEventListener("click",()=>{const r=startGuidedReview(workspace);if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");window.location.hash="claim-ledger"});
-  $("sample").addEventListener("click",()=>{if(workspace.state.sources.length||workspace.state.claims.length||workspace.state.issues.length){notify("The sample is only available in an empty workspace; use Reset first.");return}workspace.setTopic(PUBLIC_EDITION.title+" [fictional sample]");for(const s of PUBLIC_EDITION.sources)workspace.addSource(s);for(const c of PUBLIC_EDITION.claims)workspace.addClaim(c);refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
-  $("real-case").addEventListener("click",()=>{if(workspace.state.sources.length||workspace.state.claims.length||workspace.state.issues.length){notify("The test case is only available in an empty workspace; use Reset first.");return}workspace.setTopic(NASA_CASE.title);for(const source of NASA_CASE.sources)workspace.addSource(source);refresh();notify("Loaded real dated source excerpts. No claims were prefilled: ask the reviewer or link evidence yourself.");});
+  $("sample").addEventListener("click",()=>{if(!emptyCase(workspace.state)){notify("A working copy already exists. Save it and reset the desk before loading the sample.","error");return}workspace.setTopic(PUBLIC_EDITION.title+" [fictional sample]");for(const s of PUBLIC_EDITION.sources)workspace.addSource(s);for(const c of PUBLIC_EDITION.claims)workspace.addClaim(c);refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
+  function loadHistoricalExercise(){
+    const reportBlocked=reason=>{notify(reason,"error");if($("historical-review-status"))$("historical-review-status").textContent=reason};
+    // Refuse to replace an active case or to combine a fixture with text that
+    // has not yet been filed. An agent turn must finish before changing cases.
+    if(emptyCase(workspace.state)){
+      const pendingFields=["topic","source-title","source-url","source-text","claim-text","quote-text","issue-description","issue-quote","ns-input"];
+      if(pendingFields.some(id=>$(id)?.value?.trim())){reportBlocked("Unsubmitted form text exists. Submit or clear it before starting the historical exercise.");return}
+      if($("ns-newchat")?.disabled||document.querySelector('[data-live="running"]')){reportBlocked("Wait for the running agent turn to finish before starting the historical exercise.");return}
+    }
+    const r=startHistoricalReview(workspace);
+    if(!r.ok){reportBlocked(r.reason);return}
+    refresh();
+    notify("Historical Artemis I exercise loaded from dated NASA excerpts. No model ran. Inspect S1–S3, then resolve the two proposed-angle review issues yourself.","success");
+    window.location.hash="source-book";
+    const firstSource=$("source-list")?.querySelector("details");if(firstSource)firstSource.open=true;
+    $("source-heading")?.focus({preventScroll:true});
+  }
+  $("historical-review-start")?.addEventListener("click",loadHistoricalExercise);
+  $("real-case").addEventListener("click",loadHistoricalExercise);
   $("approve").addEventListener("click",()=>{show(workspace.approve(workspace.state.version))});
   bindCaseArchive({workspace,refresh,notify,currentKey:key});
   $("export").addEventListener("click",async()=>{

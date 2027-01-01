@@ -19,9 +19,14 @@ a read of the fixed public sample and verify a portable evidence receipt.
 The fixed public sample is fictional and read-only. Local cases never become
 the public sample automatically. A checksum is not a signature, evidence of
 a network event, proof of publisher identity, or proof that claims are true.
-The historical NASA source exercise is distinctly labeled.
+A separate, explicitly historical Artemis I exercise is included in this
+candidate. It uses attributed dated NASA excerpts, prelinks two exact claims
+and blocks release until the editor resolves two misleading proposed angles,
+records a rationale, approves the new revision and exports it. The exercise
+requires no model; it does not change the public fictional wire or constitute
+current reporting.
 
-## Rebuild the exact published source
+## Rebuild the exact candidate source
 Requirements: Python 3.10+, Git, Node 22+. No API key is needed for the build.
 The reference runtime is not vendored; build.py clones the pinned organizer
 source into .reference or accepts an existing checkout with --reference.
@@ -49,9 +54,10 @@ for authorized provider profiles; requests are sent to the selected model
 provider. Use only keys you control and clear the provider profile on shared
 devices. This repository contains no keys.
 
-**Status:** both public sites returned **PASS** from the pinned organizer
-Stage 1 checker in the [January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547).
-The real model request was explicitly skipped (`no-key-set`). Live model
-interoperability, formal entrant qualification, and human-efficiency evidence
-have not yet been established.
+**Status:** the historical review version is now live on both public sites; the
+new official conformance check has not yet been completed. Both prior public site versions returned **PASS** from
+the pinned organizer Stage 1 checker in the [January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547).
+That result covers those versions only. The real model request was explicitly
+skipped (`no-key-set`). Live model interoperability, formal entrant
+qualification, and human-efficiency evidence have not yet been established.
 See [license](LICENSE) and [third-party notice](THIRD_PARTY.md).
