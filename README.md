@@ -54,10 +54,7 @@ for authorized provider profiles; requests are sent to the selected model
 provider. Use only keys you control and clear the provider profile on shared
 devices. This repository contains no keys.
 
-**Status:** the historical review version is now live on both public sites; the
-new official conformance check has not yet been completed. Both prior public site versions returned **PASS** from
-the pinned organizer Stage 1 checker in the [January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547).
-That result covers those versions only. The real model request was explicitly
+**Status:** the historical review version is live on both public sites and both returned **PASS** from the pinned organizer Stage 1 checker in the [updated January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032). The prior [baseline run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547) remains available. The real model request was explicitly
 skipped (`no-key-set`). Live model interoperability, formal entrant
 qualification, and human-efficiency evidence have not yet been established.
 See [license](LICENSE) and [third-party notice](THIRD_PARTY.md).
