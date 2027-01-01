@@ -146,7 +146,7 @@
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "PENDING_NO_KEY_CHECK",
+  "fullConformanceStatus": "PASS_NO_KEY_2027_01_01_RUN_53110627899_MODEL_SKIPPED_NO_KEY_FORMAL_QUALIFICATION_UNCONFIRMED",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",
