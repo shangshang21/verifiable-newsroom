@@ -59,3 +59,12 @@ test("only a local link read and the exact public fictional publisher packet are
   assert.deepEqual(publisher[0].execute(),packet);
   assert.notEqual(publisher[0].execute(),publisher[0].execute());
 });
+
+test("link tool returns exact fixed public request and instructions bind peer request to it",async()=>{
+ const {PUBLIC_PEER_REQUEST}=await import("../peer-consent.mjs");
+ const actions=[];registerReader({register:a=>actions.push(a)});
+ assert.equal(actions[0].execute().request,PUBLIC_PEER_REQUEST);
+ assert.ok(PUBLIC_PEER_REQUEST.length<140);
+ const spec=await load("../reader.network.json");
+ assert.ok(spec.tools[0].instructions.includes(PUBLIC_PEER_REQUEST));
+});

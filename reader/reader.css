@@ -200,3 +200,6 @@ footer b{color:var(--ink)}
 .turn-evidence h3{font-size:15px;margin:0 0 4px}
 .turn-evidence p{font-size:12px;line-height:1.45;margin:4px 0}
 #turn-evidence-status{font-size:13px;font-weight:700;border-top:1px solid #b6a994;margin-top:8px;padding-top:6px}
+
+/* The fixed public inquiry needs explicit one-time consent, never an always grant. */
+#agent-app .ns-consent-actions [data-d="always"] {display:none !important}
