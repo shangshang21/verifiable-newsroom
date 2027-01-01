@@ -1,6 +1,6 @@
 {
   "approvedOriginInputsDeclared": true,
-  "deploymentStatus": "PUBLIC_HISTORICAL_RELEASE_2027_01_01",
+  "deploymentStatus": "PUBLIC_GUIDE_HARDENED_RELEASE_2027_01_01",
   "files": {
     "newsroom": {
       ".well-known/nsdeploy-agent.json": "8bdc61b68f485b18bf41eaa8aecefc543dbc6dd91c43c8e10f7a95dc9926ec4b",
@@ -24,7 +24,7 @@
       "edition-integrity.mjs": "b35f6bdf653b3c1627180653cdba2caca7723996736f7eb661538cee975b0b11",
       "free-evaluation.html": "c44a23e6f2baeee719853560b5bdead2aeb386bf381318da7d942cd89f0e399a",
       "free-evaluation.mjs": "8c057547d48ef129ee5580bfb000e64e42a6d4f7007a873a727900bf0eed463f",
-      "index.html": "e727fef111f8a00897da632d9a61560c83e9d264cc7566a2d826e9c343cbe9de",
+      "index.html": "58d92117946ab805e6d05a4b1b54d5b9057a48b90912235f44f8c3422da65c88",
       "links.json": "49ea5d60cc9ecb8de51cbb4b1585477505026b5956c94f3e5ff6293a8c848a29",
       "live-ledger.mjs": "ebe177e820a1da8584d3b1c038f34669a9c26d30283517d658e15a6486a8a8e9",
       "newsroom.hocon": "4ee8fc0bbe54ae475158aba49ab56f77430b3afb2a58accbc297d98c662dbbc8",
@@ -77,8 +77,8 @@
       "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
       "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
       "site-actions.js": "36b1705a7521eaa4de687488e82ea00221b451569e5641af10887b6cd7619380",
-      "style.css": "1a5c31f68143b33ec80044c5b2c52dda2951480221aab2058b25104e2ec50f6c",
-      "workspace.js": "99d857c18c03ed424950dab4e7e01f7bee5bb082860b4bf27c456b434b1702c3"
+      "style.css": "c5580d0c446bba464443e8468dc3299f3b91695ddc99e67a6fa8e3a3f9e82c85",
+      "workspace.js": "354ca67af01e63a683167205fc7219434d544fd371a1785b8916bbf62b68029c"
     },
     "reader": {
       ".well-known/nsdeploy-agent.json": "df7ed20e56218647b58eb41e81ceb3030dd084267d046feeb930b224c8a92324",
@@ -143,17 +143,9 @@
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "CHECKER_PASS_NO_KEY",
+  "fullConformanceStatus": "PENDING_NEW_RUN_NO_KEY",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",
-  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/",
-  "officialConformance": {
-    "checkerCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",
-    "runUrl": "https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032",
-    "newsroom": "PASS",
-    "reader": "PASS",
-    "realModelRequest": "SKIPPED_NO_KEY",
-    "qualification": "NOT_CONFIRMED"
-  }
+  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/"
 }

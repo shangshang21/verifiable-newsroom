@@ -24,7 +24,9 @@ candidate. It uses attributed dated NASA excerpts, prelinks two exact claims
 and blocks release until the editor resolves two misleading proposed angles,
 records a rationale, approves the new revision and exports it. The exercise
 requires no model; it does not change the public fictional wire or constitute
-current reporting.
+current reporting. Guide cards state their initial fixture counts separately
+from the actual filed working copy. Starter routes refuse unfinished input
+or an ongoing agent turn rather than mixing it with a new fixture.
 
 ## Rebuild the exact candidate source
 Requirements: Python 3.10+, Git, Node 22+. No API key is needed for the build.
@@ -54,7 +56,9 @@ for authorized provider profiles; requests are sent to the selected model
 provider. Use only keys you control and clear the provider profile on shared
 devices. This repository contains no keys.
 
-**Status:** the historical review version is live on both public sites and both returned **PASS** from the pinned organizer Stage 1 checker in the [updated January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032). The prior [baseline run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547) remains available. The real model request was explicitly
+**Status:** the hardened guide is deployed on the Newsroom site; the Reader is
+unchanged. Updated organizer conformance checks are pending. Both previous historical review site versions returned
+**PASS** from the pinned organizer Stage 1 checker in the [updated January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032). The prior [baseline run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547) remains available. The real model request was explicitly
 skipped (`no-key-set`). Live model interoperability, formal entrant
 qualification, and human-efficiency evidence have not yet been established.
 See [license](LICENSE) and [third-party notice](THIRD_PARTY.md).

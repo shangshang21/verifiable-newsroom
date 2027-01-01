@@ -518,6 +518,9 @@ footer b{color:var(--ink)}
 .guide-challenge button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;background:var(--ink);color:var(--paper-light);border:1px solid var(--ink);font:700 12px/1.35 var(--sans);padding:8px 12px;margin:10px 0 8px;text-align:left}
 .guide-challenge button:hover{background:var(--accent);border-color:var(--accent)}
 .guide-challenge .guide-status{color:var(--ink);font-weight:700;font-size:11px;line-height:1.6;border-top:1px dashed var(--line);padding-top:7px}
+.guide-current-status{margin:0 0 7px;padding:9px 12px;background:var(--paper-light);border-left:3px solid var(--ink);color:var(--ink);font:700 12px/1.6 var(--sans);overflow-wrap:anywhere}
+.guide-challenge .guide-feedback{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+.guide-challenge .guide-feedback:empty{margin:0}
 .guide-jumps{display:flex;flex-wrap:wrap;gap:7px 15px}
 .guide-jumps a{font:700 11px/1.4 var(--sans);min-height:44px;display:inline-flex;align-items:center;margin:0;letter-spacing:0}
 @media(max-width:760px){.guide-challenge{padding:12px 15px 8px}.guide-challenge h3{font-size:21px}.guide-jumps{gap:7px 19px}}

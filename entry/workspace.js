@@ -18,6 +18,16 @@ export function startGuidedReview(desk) {
   if(!issue.ok)return issue;
   desk.state=draft.getState();return {ok:true};
 }
+/** Read-only starter sample seeded atomically into an empty working copy. */
+export function startFictionalSample(desk) {
+  if(!emptyCase(desk.state))return {ok:false,reason:"A working copy already exists. Save it and reset the desk before loading the sample."};
+  const draft=new Newsroom();
+  const topic=draft.setTopic(PUBLIC_EDITION.title+" [fictional sample]");
+  if(!topic.ok)return topic;
+  for(const source of PUBLIC_EDITION.sources){const r=draft.addSource(source);if(!r.ok)return r}
+  for(const claim of PUBLIC_EDITION.claims){const r=draft.addClaim(claim);if(!r.ok)return r}
+  desk.state=draft.getState();return {ok:true};
+}
 /** Hands-on historical exercise, not a generated report or a blind benchmark.
  * A misleading proposed angle is filed only as a review issue, never as a fact.
  * Every quotation below is a literal fragment of the existing dated sources.
@@ -42,8 +52,42 @@ export function startHistoricalReview(desk) {
 export function guidedReviewStatus(s) {
   if(emptyCase(s))return "No case loaded.";
   const open=s.issues.filter(i=>i.status==="open").length;
-  const gate=hasLeadClaims(s)||open?"RELEASE BLOCKED":s.approval?.version===s.version?"APPROVED LOCALLY":"HUMAN APPROVAL PENDING";
+  const gate=hasLeadClaims(s)||open?"RELEASE BLOCKED":!s.topic||!s.claims.length?"NOT READY FOR APPROVAL":s.approval?.version===s.version?"APPROVED LOCALLY":"HUMAN APPROVAL PENDING";
   return s.sources.length+" sources · "+s.claims.length+" linked claims · "+open+" open issue"+(open===1?"":"s")+" · "+gate;
+}
+/** The guide cards describe fixture starting conditions. This independent
+ * summary reflects only the actual filed working copy, never the chosen route. */
+export function currentWorkingCopyStatus(s,hasPendingText=false) {
+  const status=emptyCase(s)?"no filed case loaded.":(s.topic||"Untitled investigation")+" · REV "+String(s.version).padStart(3,"0")+" · "+guidedReviewStatus(s);
+  return "Current working copy: "+status+(hasPendingText?" Unsubmitted form text is not included in the filed record.":"");
+}
+export function hasPendingGuideText(s,doc=document) {
+  const value=id=>doc.getElementById(id)?.value?.trim()||"";
+  if(value("topic")&&value("topic")!==s.topic)return true;
+  if(["source-title","source-url","source-text","claim-text","quote-text","issue-description","issue-quote","ns-input"].some(value))return true;
+  return [...(doc.querySelectorAll?.(".resolve-issue-form textarea")||[])].some(field=>field.value.trim());
+}
+/** Every starter route shares the same preflight. Pending form text and a
+ * running agent turn are not part of an empty filed state and must not mix
+ * with a newly seeded fixture. Keep the caller's feedback and wording. */
+export function fixtureStartBlockReason(s,doc=document,purpose="loading a starter case") {
+  if(!emptyCase(s))return "A working copy already exists. Save it and reset the desk before "+purpose+".";
+  if(hasPendingGuideText(s,doc))return "Unsubmitted form text exists. Submit or clear it before "+purpose+".";
+  if(doc.getElementById("ns-newchat")?.disabled||doc.querySelector?.('[data-live="running"]'))return "Wait for the running agent turn to finish before "+purpose+".";
+  return "";
+}
+export function runFixtureStart(desk,start,purpose,doc=document) {
+  const reason=fixtureStartBlockReason(desk.state,doc,purpose);
+  return reason?{ok:false,reason}:start(desk);
+}
+export function updateGuideStatus(s=workspace.getState(),doc=document) {
+  const target=doc.getElementById("guide-current-status");
+  if(!target)return;
+  const text=currentWorkingCopyStatus(s,hasPendingGuideText(s,doc));
+  if(target.textContent!==text)target.textContent=text;
+}
+function clearGuideFeedback(){
+  for(const id of ["guided-review-status","historical-review-status"]){if($(id))$(id).textContent="";}
 }
 const approvedPayload = s => ({topic:s.topic,claims:s.claims,sources:s.sources,issues:s.issues,approval:s.approval});
 /** Export only the same still-approved local revision. Keep the synchronous core API;
@@ -113,7 +157,7 @@ function syncIssueForm(){const kind=$("issue-kind"),source=$("issue-source"),quo
 export function refresh(){
   if(!$("topic-status"))return;
   const s=workspace.getState();persist();
-  for(const id of ["guided-review-status","historical-review-status"]){if($(id))$(id).textContent=guidedReviewStatus(s);}
+  clearGuideFeedback();
   $("topic-status").textContent=s.topic||"Untitled investigation";
   $("source-num").textContent=String(s.sources.length).padStart(2,"0");
   $("claim-num").textContent=String(s.claims.length).padStart(2,"0");
@@ -134,9 +178,15 @@ export function refresh(){
   renderIssues(s);renderArchive();
   if(leadClaims)brief.append(el("p","Community-lead claims must be removed and replaced with independently corroborated evidence before approval.","caution"));
   if(open)brief.append(el("p",`${open} unresolved review ${open===1?"issue blocks":"issues block"} this draft from release.`,"caution"));
+  updateGuideStatus(s);
 }
 function show(result){notify(result.ok?"Saved in this browser.":result.reason,result.ok?"success":"error");if(result.ok)refresh()}
 document.addEventListener("DOMContentLoaded",()=>{
+  // Update the filed-record status when the user types or clears local fields,
+  // without copying the unsubmitted text into the guide or changing the desk.
+  document.addEventListener("input",()=>{updateGuideStatus();clearGuideFeedback()});
+  document.addEventListener("reset",()=>queueMicrotask(()=>updateGuideStatus()));
+
   $("topic-form").addEventListener("submit",e=>{e.preventDefault();show(workspace.setTopic($("topic").value))});
   const syncSourceHint=()=>{
     const url=$("source-url").value.trim(),kind=sourceChannel(url),target=$("source-url-hint");
@@ -149,18 +199,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("issue-form")?.addEventListener("submit",e=>{e.preventDefault();const r=workspace.addIssue({kind:$("issue-kind").value,description:$("issue-description").value,sourceId:$("issue-source").value,quote:$("issue-quote").value});show(r);if(r.ok){e.target.reset();syncIssueForm()}});
   $("issue-kind")?.addEventListener("change",syncIssueForm);$("issue-source")?.addEventListener("change",syncIssueForm);$("issue-quote")?.addEventListener("input",syncIssueForm);
   $("archive-query")?.addEventListener("input",renderArchive);
-  $("guided-review-start")?.addEventListener("click",()=>{const r=startGuidedReview(workspace);if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");window.location.hash="claim-ledger"});
-  $("sample").addEventListener("click",()=>{if(!emptyCase(workspace.state)){notify("A working copy already exists. Save it and reset the desk before loading the sample.","error");return}workspace.setTopic(PUBLIC_EDITION.title+" [fictional sample]");for(const s of PUBLIC_EDITION.sources)workspace.addSource(s);for(const c of PUBLIC_EDITION.claims)workspace.addClaim(c);refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
+  $("guided-review-start")?.addEventListener("click",()=>{const r=runFixtureStart(workspace,startGuidedReview,"starting the challenge");if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");window.location.hash="claim-ledger"});
+  $("sample").addEventListener("click",()=>{const r=runFixtureStart(workspace,startFictionalSample,"loading the sample");if(!r.ok){notify(r.reason,"error");return}refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
   function loadHistoricalExercise(){
     const reportBlocked=reason=>{notify(reason,"error");if($("historical-review-status"))$("historical-review-status").textContent=reason};
-    // Refuse to replace an active case or to combine a fixture with text that
-    // has not yet been filed. An agent turn must finish before changing cases.
-    if(emptyCase(workspace.state)){
-      const pendingFields=["topic","source-title","source-url","source-text","claim-text","quote-text","issue-description","issue-quote","ns-input"];
-      if(pendingFields.some(id=>$(id)?.value?.trim())){reportBlocked("Unsubmitted form text exists. Submit or clear it before starting the historical exercise.");return}
-      if($("ns-newchat")?.disabled||document.querySelector('[data-live="running"]')){reportBlocked("Wait for the running agent turn to finish before starting the historical exercise.");return}
-    }
-    const r=startHistoricalReview(workspace);
+    const r=runFixtureStart(workspace,startHistoricalReview,"starting the historical exercise");
     if(!r.ok){reportBlocked(r.reason);return}
     refresh();
     notify("Historical Artemis I exercise loaded from dated NASA excerpts. No model ran. Inspect S1–S3, then resolve the two proposed-angle review issues yourself.","success");
