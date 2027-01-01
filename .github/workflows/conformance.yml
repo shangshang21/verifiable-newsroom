@@ -1,0 +1,39 @@
+name: Public agentic web conformance (no API key)
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Verify standard runner prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          google-chrome --version
+          node -e 'const os=require("node:os"); if(Number(process.versions.node.split(".")[0])<22) process.exit(1); os.networkInterfaces(); console.log("Network interface discovery works")'
+      - name: Clone pinned official checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/cognizant-ai-labs/agentic-web.git official-checker
+          git -C official-checker checkout --detach 9211d76cf2d532b027127bc1aca3ef78b112964b
+          git -C official-checker rev-parse HEAD
+      - name: Check both actual public sites without model keys
+        shell: bash
+        working-directory: official-checker
+        run: |
+          set -uo pipefail
+          # This workflow has no provider secrets, and explicitly refuses any.
+          if env | cut -d= -f1 | grep -E '^CONFORMANCE_.*API_KEY$'; then
+            echo "Provider credentials unexpectedly configured; aborting."
+            exit 1
+          fi
+          rc=0
+          for url in "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/" "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/"; do
+            echo "Official no-key conformance: $url"
+            node conformance/check_site.mjs "$url" --json || rc=1
+          done
+          exit "$rc"
