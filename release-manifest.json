@@ -1,6 +1,6 @@
 {
   "approvedOriginInputsDeclared": true,
-  "deploymentStatus": "PUBLIC_FIXED_CONSENT_RELEASE_2027_01_01",
+  "deploymentStatus": "PUBLIC_BOUNDED_LIVE_BRIDGE_RELEASE_2027_01_01",
   "files": {
     "newsroom": {
       ".well-known/nsdeploy-agent.json": "8bdc61b68f485b18bf41eaa8aecefc543dbc6dd91c43c8e10f7a95dc9926ec4b",
@@ -142,11 +142,15 @@
       "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
       "site-actions.js": "25ee5c7c2a3487335c3942f7584061870b92102d0a4caf2f292593e9a0ccaead",
       "turn-evidence.mjs": "c9b077c3dccf6d0c0bc5901f0a5b09fdb2f5f6d06dfc3c9b5a5ed8c51125f2ec",
-      "peer-consent.mjs": "be0b3462026223510c0fb9a5ba0e83044ac2e5b9d5fc9c76d22c60305defe185"
+      "peer-consent.mjs": "be0b3462026223510c0fb9a5ba0e83044ac2e5b9d5fc9c76d22c60305defe185",
+      "live-bridge-gate.mjs": "ed5da3ff8ae7a9b1caee71cd7b1ab95ea3a8f0cecf84cf1da8a6d07be20c12a6",
+      "live-bridge-test.html": "7928cd48ff1d26fbe1b81a0855db596d4e854a453efb1f376d2f76aef78a74dd",
+      "live-bridge-test.css": "4bc97906b89f78b944e27bb017624fbcb357c0ba32dfe3cedfe763ddd483ec1f",
+      "live-bridge-test.mjs": "a0c133432b3a35da54905bf88a17a8957c5e655f1525802362c5c443fe420670"
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "PASS_NO_KEY_2027_01_01_RUN_53110627899_MODEL_SKIPPED_NO_KEY_FORMAL_QUALIFICATION_UNCONFIRMED",
+  "fullConformanceStatus": "PENDING_NO_KEY_CHECK",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",

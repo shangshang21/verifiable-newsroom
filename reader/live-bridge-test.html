@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live bridge evidence test · Independent Reader</title><link rel="stylesheet" href="./live-bridge-test.css"></head>
+<body><main>
+<a href="./">← Independent Reader Desk</a><p class="eyebrow">Controlled live evaluation · optional BYOK</p>
+<h1>Test the actual browser bridge</h1><p>One fixed fictional sample. Genuine DeepSeek model calls and the actual published newsroom action bridge. No local files or private workspace will be read.</p>
+<section class="box">
+<h2>Before starting</h2><p>This is a paid API test using your own DeepSeek key, not a free demo. Use a dedicated key with a low spending limit. Up to 8 requests, 24 KiB input per request, and 1,024 output tokens per request; non-thinking mode, no retries. At the documented peak rates the request caps give a conservative estimate below US$0.07, excluding provider-side policy changes and other account use.</p>
+<p>Enter a key only if you authorize these calls. This page clears the password field and keeps the key in page memory for this run; it does not save, export, or include the key in a prompt. The key is sent only to the official DeepSeek API. Your browser and provider may retain their own network records. Revoke a dedicated test key when done.</p>
+<label for="key">DeepSeek API key</label><input type="password" id="key" autocomplete="off" spellcheck="false" maxlength="150" placeholder="Paste a dedicated key">
+<label class="check"><input type="checkbox" id="charge"> I authorize this bounded paid test using my key.</label>
+<div class="controls"><button id="start" disabled>Start two-case test</button><button id="stop" disabled>Stop test</button></div>
+<p id="state" role="status" aria-live="polite">No model requests have been made.</p><p id="counts">0 / 8 model requests</p>
+</section>
+<section class="box">
+<h2>Test cases</h2><p>First decline the actual peer request, then grant it once in the second case. Each consent card displays the full fixed public question. The test checks that denied consent makes no peer contact and that the authorized path actually returns evidence. The button choice must be yours.</p>
+<div id="results" aria-live="polite"><p>No results yet. Neither case has run.</p></div>
+<p id="summary" class="note">This test is not official conformance or independent fact verification.</p>
+</section>
+<dialog id="consent" aria-labelledby="consent-title"><h2 id="consent-title">Contact the public newsroom?</h2><p id="case-label"></p><p class="note" id="destination"></p><p id="question" class="quote"></p><div class="controls"><button id="allow">Allow once</button><button id="deny" class="secondary">Decline</button></div></dialog>
+</main><script type="module" src="./live-bridge-test.mjs"></script></body></html>

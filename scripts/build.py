@@ -37,6 +37,16 @@ def main():
    rows.append("  ["+js("/"+rel)+","+js([typ,len(b),binary,content])+"]")
   cors=sorted({"/agent-manifest.json",f"/{site}.network.json","/links.json","/agent-mcp.json","/.well-known/nsdeploy.json","/.well-known/nsdeploy-agent.json"})
   code=template.replace("/* ASSETS */",",\n".join(rows)).replace("/* PUBLIC_CORS */",js(cors)).replace("/* SANDBOX_CSP */",js(CSP))
+  if "live-bridge-test.html" in files:
+   marker="    // No global frame restriction"
+   rule="""    if (key === "/live-bridge-test.html") {
+      headers.set("Cache-Control", "no-store");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self' https://api.deepseek.com https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site; frame-src https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/bridge/action-bridge.html; style-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+    }
+"""
+   assert code.count(marker)==1
+   code=code.replace(marker,rule+marker)
   (out/"worker.mjs").write_text(code,encoding="utf-8",newline="\n")
   print(site,len(files),"verified source files")
  # Separate test staging avoids modifying the exact public asset tree.
