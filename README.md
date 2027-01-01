@@ -29,6 +29,18 @@ current reporting. Guide cards state their initial fixture counts separately
 from the actual filed working copy. Starter routes refuse unfinished input
 or an ongoing agent turn rather than mixing it with a new fixture.
 
+## Verify an evidence package offline
+The browser's exact validation rules are also available as a dependency-free
+Node 22+ CLI for editors, reviewers and CI:
+
+```sh
+node scripts/verify-evidence.mjs entry/tests/fixtures/portable-edition-valid.json
+node --test scripts/tests/verify-evidence.test.mjs
+```
+
+A successful local check does not authenticate the publisher or establish
+factual truth. See [the packet format, limits and exit codes](docs/packet-format.md).
+
 ## Rebuild the exact candidate source
 Requirements: Python 3.10+, Git, Node 22+. No API key is needed for the build.
 The reference runtime is not vendored; build.py clones the pinned organizer
