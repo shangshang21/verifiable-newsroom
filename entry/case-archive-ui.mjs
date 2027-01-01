@@ -21,7 +21,7 @@ export function bindCaseArchive({workspace,refresh,notify,currentKey,doc=documen
     const fields=["source-title","source-url","source-text","claim-text","quote-text","issue-description","issue-quote"];
     if(includeChat)fields.push("ns-input");
     if(fields.some(id=>$(id)?.value.trim()))return true;
-    return [...doc.querySelectorAll(".resolve-issue-form textarea")].some(field=>field.value.trim());
+    return [...doc.querySelectorAll(".resolve-issue-form textarea, .resolve-issue-form select")].some(field=>field.value.trim());
   };
   function canOperate(switching=false){
     if(activeAgent()){report("Wait for the running agent turn to finish before saving or changing cases.","error");return false}

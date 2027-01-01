@@ -44,12 +44,13 @@
           <article id="read-result" aria-live="polite" aria-label="Received public packet"></article>
         </section>
         <section class="paper card" id="package-check" aria-labelledby="package-title">
-          <div class="paper-heading"><span class="label">02 / LOCAL EVIDENCE PACKAGE</span><h2 id="package-title">Check the edition in your hands.</h2></div>
-          <p>Select a newsroom evidence package or a public read receipt downloaded from this desk. This browser reads it locally (256 KiB file limit; 64 KiB canonical payload limit). Nothing is uploaded, stored, or sent to an agent.</p>
+          <div class="paper-heading"><span class="label">02 / LOCAL EVIDENCE PACKAGE</span><h2 id="package-title">Check and read the edition in your hands.</h2></div>
+          <p>Select a newsroom evidence package or a public read receipt downloaded from this desk. This browser reads it locally (256 KiB file limit; 64 KiB canonical payload limit). Nothing is uploaded, stored, or sent to an agent. A valid reviewed edition can be read below; public receipts remain local checks.</p>
           <div class="file-desk">
             <label for="package-file">Choose edition or receipt JSON</label>
             <input id="package-file" type="file" accept=".json,application/json">
           </div>
+          <button type="button" class="secondary" id="package-clear" hidden>Clear local file</button>
           <p id="package-status" class="status" role="status">No file selected.</p>
           <div id="package-receipt" hidden aria-live="polite">
             <div class="receipt-heading"><span class="label" id="package-kind">LOCAL CHECK RECEIPT</span><span class="receipt-scope">STRUCTURE + INTEGRITY ONLY</span></div>
@@ -58,6 +59,7 @@
             <p id="package-observation" hidden></p>
             <p>Scope: structure and integrity only. This package's parsed payload matches the included digest. JSON whitespace and object-key order are not part of the digest. It is not an identity signature, proof of a publisher, or proof that any claim or source is true. A modified package can be rehashed by anyone.</p>
           </div>
+          <article id="reviewed-edition" hidden aria-label="Local reviewed edition"></article>
           <p class="caution"><small>Integrity does not establish authenticity or fact verification.</small></p>
         </section>
       </div>

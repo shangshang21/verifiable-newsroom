@@ -65,7 +65,7 @@ export function hasPendingGuideText(s,doc=document) {
   const value=id=>doc.getElementById(id)?.value?.trim()||"";
   if(value("topic")&&value("topic")!==s.topic)return true;
   if(["source-title","source-url","source-text","claim-text","quote-text","issue-description","issue-quote","ns-input"].some(value))return true;
-  return [...(doc.querySelectorAll?.(".resolve-issue-form textarea")||[])].some(field=>field.value.trim());
+  return [...(doc.querySelectorAll?.(".resolve-issue-form textarea, .resolve-issue-form select")||[])].some(field=>field.value.trim());
 }
 /** Every starter route shares the same preflight. Pending form text and a
  * running agent turn are not part of an empty filed state and must not mix
@@ -147,8 +147,30 @@ function renderIssues(s){
     d.append(el("span",`${x.id} / ${x.kind==="contradiction"?"CONTRADICTION":"NEEDS VERIFICATION"} / ${x.status.toUpperCase()}`,"eyebrow"),el("p",x.description));
     if(x.sourceId){d.append(el("span",x.sourceId+" / REVIEW EVIDENCE","eyebrow"),el("blockquote",x.quote))}
     if(x.status==="open"){
-      const f=el("form",undefined,"resolve-issue-form"),label=el("label","Human resolution · explain your evidence and edits"),reason=el("textarea");reason.id="resolve-"+x.id;label.htmlFor=reason.id;reason.maxLength=500;reason.minLength=10;reason.required=true;reason.rows=2;reason.placeholder="Why can this issue be closed?";label.append(reason);const b=el("button","Resolve after review");b.type="submit";f.append(label,b);f.addEventListener("submit",e=>{e.preventDefault();show(workspace.resolveIssue(x.id,reason.value))});d.append(f);
-    }else d.append(el("span",`RESOLVED IN REV ${String(x.resolvedVersion).padStart(3,"0")}`,"eyebrow"),el("p",x.resolution));
+      const f=el("form",undefined,"resolve-issue-form");
+      const field=(name,control,suffix)=>{const label=el("label",name);control.id="resolve-"+x.id+"-"+suffix;label.htmlFor=control.id;label.append(control);f.append(label);return control};
+      const verdict=field("Human verdict",el("select"),"verdict");verdict.required=true;
+      for(const [value,label] of [["","Choose a judgment"],["supported","Supported"],["contradicted","Contradicted"],["not-established","Not established"]]){const o=el("option",label);o.value=value;verdict.append(o)}
+      f.append(el("p","Check the original source. Exact quote matching is not a truth check. Remove or narrow unsupported claims before approval.","muted"));
+      const citation=(n)=>{
+        const source=field("Evidence "+n+" · source",el("select"),"source-"+n);fillSources(source,s.sources,true);
+        const quote=field("Evidence "+n+" · exact excerpt",el("textarea"),"quote-"+n);quote.maxLength=180;quote.rows=2;quote.placeholder="Copy exact words from selected source.";
+        return {source,quote};
+      };
+      const first=citation(1),second=citation(2);
+      f.append(el("p","Use up to two citations, 180 characters total. Only Not established may leave evidence blank; explain the gap.","muted"));
+      const reason=field("Human rationale · decision and necessary edits",el("textarea"),"rationale");reason.maxLength=300;reason.minLength=10;reason.required=true;reason.rows=3;reason.placeholder="Why is this wording accepted, rejected, or not established?";
+      const b=el("button","Record human judgment");b.type="submit";f.append(b);
+      f.addEventListener("submit",e=>{e.preventDefault();const evidence=[first,second].filter(v=>v.source.value||v.quote.value.trim()).map(v=>({sourceId:v.source.value,quote:v.quote.value}));show(workspace.resolveIssue(x.id,reason.value,{verdict:verdict.value,evidence}))});d.append(f);
+    }else{
+      d.append(el("span","RESOLVED IN REV "+String(x.resolvedVersion).padStart(3,"0"),"eyebrow"));
+      if(x.adjudication){
+        d.append(el("strong","Human judgment: "+x.adjudication.verdict.replace("-"," ")));
+        for(const cited of x.adjudication.evidence)d.append(el("span",cited.sourceId+" / JUDGMENT EVIDENCE","eyebrow"),el("blockquote",cited.quote));
+        if(!x.adjudication.evidence.length)d.append(el("p","No qualifying source was recorded; human judgment only.","muted"));
+      }else d.append(el("p","Legacy resolution · no structured verdict was recorded.","muted"));
+      d.append(el("p",x.resolution));
+    }
     list.append(d);
   }
   if(!s.issues.length)list.append(el("p","No review issues yet. Exact quotation alone does not prove a claim; record contradictory or missing evidence here.","muted"));
@@ -185,6 +207,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   // Update the filed-record status when the user types or clears local fields,
   // without copying the unsubmitted text into the guide or changing the desk.
   document.addEventListener("input",()=>{updateGuideStatus();clearGuideFeedback()});
+  document.addEventListener("change",()=>{updateGuideStatus();clearGuideFeedback()});
   document.addEventListener("reset",()=>queueMicrotask(()=>updateGuideStatus()));
 
   $("topic-form").addEventListener("submit",e=>{e.preventDefault();show(workspace.setTopic($("topic").value))});
@@ -228,6 +251,6 @@ document.addEventListener("DOMContentLoaded",()=>{
     } catch {notify("The reviewed edition could not be downloaded.","error")}
     finally {exportInProgress=false;refresh()}
   });
-  $("export-md").addEventListener("click",()=>{const r=workspace.exportEdition();if(!r.ok){notify(r.reason);return}const ed=r.edition;const plain=x=>String(x).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m]).replace(/[\\`*_{}\[\]()#+.!|~-]/g,m=>"\\"+m);const md="# "+plain(ed.topic)+"\n\nReviewed locally; not published. Exact citation checks do not prove truth.\n\n"+ed.claims.map(c=>"- "+plain(c.claim)+" ["+c.sourceId+"]\n  > "+plain(c.quote).replace(/\n/g,"\n  > ")).join("\n\n")+"\n\n## Sources\n"+ed.sources.map(s=>"- "+s.id+": "+plain(s.title)+" "+plain(s.url)).join("\n")+"\n\n## Review record\n"+ed.issues.map(i=>"- "+i.id+" ("+i.kind+"): "+plain(i.description)+(i.sourceId?" ["+i.sourceId+"] — "+plain(i.quote):"")+"\n  Resolution: "+plain(i.resolution)+" (REV "+i.resolvedVersion+")").join("\n");const url=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));const a=el("a");a.href=url;a.download="reviewed-brief.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);refresh();notify("Reviewed brief exported locally, not published.");});
+  $("export-md").addEventListener("click",()=>{const r=workspace.exportEdition();if(!r.ok){notify(r.reason);return}const ed=r.edition;const plain=x=>String(x).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m]).replace(/[\\`*_{}\[\]()#+.!|~-]/g,m=>"\\"+m);const md="# "+plain(ed.topic)+"\n\nReviewed locally; not published. Exact citation checks do not prove truth.\n\n"+ed.claims.map(c=>"- "+plain(c.claim)+" ["+c.sourceId+"]\n  > "+plain(c.quote).replace(/\n/g,"\n  > ")).join("\n\n")+"\n\n## Sources\n"+ed.sources.map(s=>"- "+s.id+": "+plain(s.title)+" "+plain(s.url)).join("\n")+"\n\n## Review record\n"+ed.issues.map(i=>"- "+i.id+" ("+i.kind+"): "+plain(i.description)+(i.sourceId?" ["+i.sourceId+"] — "+plain(i.quote):"")+"\n  Resolution: "+plain(i.resolution)+" (REV "+i.resolvedVersion+")"+(i.adjudication?"\n  Human judgment: "+i.adjudication.verdict+i.adjudication.evidence.map(e=>"\n  Evidence ["+e.sourceId+"]: "+plain(e.quote)).join(""):"\n  Legacy resolution; no structured verdict recorded.")).join("\n");const url=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));const a=el("a");a.href=url;a.download="reviewed-brief.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);refresh();notify("Reviewed brief exported locally, not published.");});
   refresh();
 })

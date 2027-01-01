@@ -19,7 +19,7 @@ test('first-visit challenge is a real human review gate with linked fixture evid
   assert.equal(n.approve(s.version).ok,false);
   assert.equal((await prepareReviewedExport(n)).ok,false);
   assert.equal(n.resolveIssue(s.issues[0].id,'too short').ok,false);
-  assert.equal(n.resolveIssue(s.issues[0].id,'Reviewed the board minutes; the proposed claim explicitly distinguishes a trial from permanent hours.').ok,true);
+  assert.equal(n.resolveIssue(s.issues[0].id,'Reviewed the board minutes; the proposed claim explicitly distinguishes a trial from permanent hours.',{verdict:'supported',evidence:[{sourceId:'S1',quote:'The board did not approve a permanent change.'}]}).ok,true);
   assert.match(guidedReviewStatus(s),/HUMAN APPROVAL PENDING/);
   assert.equal(n.approve(s.version).ok,true);
   assert.match(guidedReviewStatus(s),/APPROVED LOCALLY/);
@@ -58,10 +58,10 @@ test('historical challenge preserves exact dated sources and requires human judg
   assert.equal(n.approve(s.version).ok,false);
   assert.equal((await prepareReviewedExport(n)).ok,false);
   assert.equal(n.resolveIssue(issue.id,'No').ok,false);
-  assert.equal(n.resolveIssue(issue.id,'Reject the proposed angle: S1 calls Orion uncrewed, so the source contradicts a crewed flight.').ok,true);
+  assert.equal(n.resolveIssue(issue.id,'Reject the proposed angle: S1 calls Orion uncrewed, so the source contradicts a crewed flight.',{verdict:'contradicted',evidence:[{sourceId:'S1',quote:issue.quote}]}).ok,true);
   assert.equal(n.approve(s.version).ok,false);
   assert.equal((await prepareReviewedExport(n)).ok,false);
-  assert.equal(n.resolveIssue(timingIssue.id,'Reject the proposed timing: S2 says 12:40 EST and S3 says 25.5 days in space, not 26 full days.').ok,true);
+  assert.equal(n.resolveIssue(timingIssue.id,'Reject the proposed timing: S2 says 12:40 EST and S3 says 25.5 days in space, not 26 full days.',{verdict:'contradicted',evidence:[{sourceId:'S2',quote:'12:40 EST'},{sourceId:'S3',quote:'25.5 days in space'}]}).ok,true);
   assert.equal(n.approve(s.version).ok,true);
   const prepared=await prepareReviewedExport(n);
   assert.equal(prepared.ok,true);

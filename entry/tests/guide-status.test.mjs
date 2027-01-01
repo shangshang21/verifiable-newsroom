@@ -52,11 +52,11 @@ test("an Artemis exercise shows actual current state but never changes initial f
   assert.match(guide.current(),/Current working copy: Artemis I.*REV 008 · 3 sources · 2 linked claims · 2 open issues · RELEASE BLOCKED/);
   assert.doesNotMatch(guide.current(),/fictional review challenge/);
   checkExpectations(guide);
-  assert.equal(n.resolveIssue(n.state.issues[0].id,"The launch record identifies this as an uncrewed spacecraft.").ok,true);
+  assert.equal(n.resolveIssue(n.state.issues[0].id,"The launch record identifies this as an uncrewed spacecraft.",{verdict:"contradicted",evidence:[{sourceId:"S1",quote:"carrying the uncrewed Orion spacecraft"}]}).ok,true);
   updateGuideStatus(n.state,guide.doc);
   assert.match(guide.current(),/1 open issue · RELEASE BLOCKED/);
   checkExpectations(guide);
-  assert.equal(n.resolveIssue(n.state.issues[1].id,"The sources set the return time and actual mission duration.").ok,true);
+  assert.equal(n.resolveIssue(n.state.issues[1].id,"The sources set the return time and actual mission duration.",{verdict:"contradicted",evidence:[{sourceId:"S2",quote:"12:40 EST"},{sourceId:"S3",quote:"25.5 days in space"}]}).ok,true);
   assert.equal(n.approve(n.state.version).ok,true);
   updateGuideStatus(n.state,guide.doc);
   assert.match(guide.current(),/0 open issues · APPROVED LOCALLY/);

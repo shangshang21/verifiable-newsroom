@@ -61,6 +61,20 @@ export function canonicalJSON(value) {
   };
   return emit(value,0);
 }
+/** Human judgments, not machine-verified semantic truth. */
+export function validAdjudication(a,sources) {
+  if(!hasKeys(a,["verdict","evidence"])||!["supported","contradicted","not-established"].includes(a.verdict)||!plainArray(a.evidence,2))return false;
+  if(a.verdict!=="not-established"&&!a.evidence.length)return false;
+  let chars=0;const seen=new Set();
+  for(const e of a.evidence){
+    if(!hasKeys(e,["sourceId","quote"])||!bounded(e.quote,180)||typeof e.sourceId!=="string")return false;
+    const source=sources.find(s=>s.id===e.sourceId);
+    if(!source?.text.includes(e.quote))return false;
+    if(a.verdict!=="not-established"&&source.url){let host;try{host=new URL(source.url).hostname.toLowerCase().replace(/\.$/,"")}catch{return false}if(["reddit.com","redd.it","redditmedia.com"].some(d=>host===d||host.endsWith("."+d)))return false}
+    const key=JSON.stringify([e.sourceId,e.quote]);if(seen.has(key))return false;seen.add(key);chars+=e.quote.length;
+  }
+  return chars<=180;
+}
 export function validateEditionPayload(edition) {
   try {
     if (!hasKeys(edition,PAYLOAD_KEYS)) return bad("Unexpected or missing edition fields.");
@@ -85,9 +99,10 @@ export function validateEditionPayload(edition) {
     }
     const issueIds=new Set(), issueRevisions=new Set();
     for (const i of issues) {
-      if (!hasKeys(i,ISSUE_KEYS)||!validVersion(i.createdVersion)||!validVersion(i.resolvedVersion)||i.createdVersion>=i.resolvedVersion||i.resolvedVersion>approval.version||i.id!=="I"+i.createdVersion||issueIds.has(i.id)||issueRevisions.has(i.createdVersion)||issueRevisions.has(i.resolvedVersion))return bad("Invalid or duplicated review issue revision.");
+      if (!(hasKeys(i,ISSUE_KEYS)||hasKeys(i,[...ISSUE_KEYS,"adjudication"]))||!validVersion(i.createdVersion)||!validVersion(i.resolvedVersion)||i.createdVersion>=i.resolvedVersion||i.resolvedVersion>approval.version||i.id!=="I"+i.createdVersion||issueIds.has(i.id)||issueRevisions.has(i.createdVersion)||issueRevisions.has(i.resolvedVersion))return bad("Invalid or duplicated review issue revision.");
       if (!['contradiction','needs-verification'].includes(i.kind)||!bounded(i.description,300)||i.status!=="resolved"||!bounded(i.resolution,500,10))return bad("Every review issue must have a recorded resolution before export.");
       if (!(i.kind==="needs-verification"&&i.sourceId===""&&i.quote==="")&&!exactQuote(i.sourceId,i.quote))return bad("Review issue cites missing or inexact evidence.");
+      if (Object.hasOwn(i,"adjudication")&&(!bounded(i.resolution,300,10)||!validAdjudication(i.adjudication,sources)))return bad("Invalid human evidence judgment or inexact judgment citation.");
       issueIds.add(i.id);issueRevisions.add(i.createdVersion);issueRevisions.add(i.resolvedVersion);
     }
     if (new TextEncoder().encode(canonicalJSON(edition)).length>MAX_EDITION_BYTES)return bad("Edition exceeds the maximum portable packet size.");

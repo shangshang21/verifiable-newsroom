@@ -13,7 +13,7 @@ function approvedDesk(){
  n.addSource({title:'Invented minutes',text:'The fictional pilot lasts six weeks. The launch is not permanent.',url:''});
  n.addClaim({claim:'The pilot lasts six weeks.',sourceId:'S1',quote:'The fictional pilot lasts six weeks.'});
  const {id}=n.addIssue({kind:'contradiction',description:'Check permanence.',sourceId:'S1',quote:'The launch is not permanent.'});
- n.resolveIssue(id,'Reviewed the record; removed any claim of permanence.');
+ n.resolveIssue(id,'Reviewed the record; removed any claim of permanence.',{verdict:'contradicted',evidence:[{sourceId:'S1',quote:'The launch is not permanent.'}]});
  assert.equal(n.approve(n.getState().version).ok,true);
  return n;
 }

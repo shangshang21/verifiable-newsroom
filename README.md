@@ -4,14 +4,15 @@
 An independent two-site prototype for the Open Agentic Web Challenge.
 An editor links claims to quoted evidence, handles open questions, and explicitly
 approves a version before exporting it. A separate reader desk can consent to
-a read of the fixed public sample and verify a portable evidence receipt.
+a read of the fixed public sample and verify or privately inspect a portable evidence package.
 
 - [Newsroom](https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/)
 - [Independent Reader Desk](https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/)
 
 ## Try it without a key
 1. Open the newsroom and start the guided review. Resolve the disputed claim
-   with a rationale, then approve and export the reviewed edition.
+   with a human verdict, exact source evidence where available and a rationale, then approve and export the reviewed edition.
+   Open the Reader’s local file checker and select that downloaded JSON to inspect the claims and human judgments.
 2. Open the reader, request the public sample, and explicitly consent to the
    cross-site read. Inspect a cited passage and download the receipt.
 3. Re-import the receipt locally to check structure and SHA-256 integrity.
@@ -56,8 +57,7 @@ for authorized provider profiles; requests are sent to the selected model
 provider. Use only keys you control and clear the provider profile on shared
 devices. This repository contains no keys.
 
-**Status:** the hardened guide is deployed on the Newsroom site; the Reader is
-unchanged. Both actual public sites returned **PASS** from the pinned official Stage 1 checker in the [third January 1 no-key run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53095718301). The real model request remains skipped (`no-key-set`). Both previous historical review site versions returned
+**Status:** this candidate adds structured editorial judgments and local-only reviewed edition inspection; it is deployed on the same two public sites. The new release has passed local tests, real browser review and local-file inspection, plus live consented public reading. The official check is pending for this release. The previous hardened guide and Reader returned **PASS** from the pinned official Stage 1 checker in the [third January 1 no-key run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53095718301). The real model request remains skipped (`no-key-set`). Both previous historical review site versions returned
 **PASS** from the pinned organizer Stage 1 checker in the [updated January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032). The prior [baseline run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547) remains available. The real model request was explicitly
 skipped (`no-key-set`). Live model interoperability, formal entrant
 qualification, and human-efficiency evidence have not yet been established.

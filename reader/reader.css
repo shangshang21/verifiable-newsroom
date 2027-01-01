@@ -186,3 +186,11 @@ footer b{color:var(--ink)}
 .wire-receipt button{min-height:44px;max-width:100%;white-space:normal}
 #package-observation{font-weight:600;font-size:12px}
 @media(max-width:350px){.wire-summary{grid-template-columns:minmax(0,1fr);gap:5px}}
+
+/* The selected local reviewed edition is deliberately separate from the wire. */
+#reviewed-edition{margin-top:18px;padding:16px;border:1px solid var(--line);background:#fffdf3;min-width:0;overflow-wrap:anywhere}
+#reviewed-edition h3{margin:14px 0 6px;font-size:19px}
+#reviewed-edition .quote-context{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;padding:8px 12px;border-left:2px solid var(--line)}
+#reviewed-edition .source-fold p{white-space:pre-wrap;overflow-wrap:anywhere}
+#package-clear{margin-bottom:6px}
+#package-clear[hidden],#reviewed-edition[hidden]{display:none}

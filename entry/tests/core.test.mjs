@@ -218,7 +218,7 @@ test('contradiction flags require exact counter-evidence; unresolved review lock
  rejectsWithoutMutation(n,()=>n.approve(n.getState().version));
  rejectsWithoutMutation(n,()=>n.resolveIssue(r.id,'short'));
  rejectsWithoutMutation(n,()=>n.resolveIssue('I999', 'Detailed but unrelated'));
- assert.equal(n.resolveIssue(r.id,'Authoritative original record confirms January 8; revised wording.').ok,true);
+ assert.equal(n.resolveIssue(r.id,'Authoritative original record confirms January 8; revised wording.',{verdict:'contradicted',evidence:[{sourceId:'S2',quote:'The trial begins January 8.'}]}).ok,true);
  assert.equal(n.getState().issues[0].resolvedVersion,n.getState().version);
  rejectsWithoutMutation(n,()=>n.resolveIssue(r.id,'Cannot edit closed resolution'));
  assert.equal(n.exportEdition().ok,false);
@@ -235,9 +235,9 @@ test('missing evidence may be flagged without a source and multiple independent 
  const n=draft(); const a=n.addIssue({kind:'needs-verification',description:'Need the original attendance register'});
  const b=n.addIssue({kind:'needs-verification',description:'Need official timestamp'});
  assert.ok(a.ok&&b.ok&&a.id!==b.id);
- assert.equal(n.resolveIssue(a.id,'Reviewed attendance register dated Jan 6.').ok,true);
+ assert.equal(n.resolveIssue(a.id,'Attendance register has not been established from the filed evidence.',{verdict:'not-established',evidence:[]}).ok,true);
  assert.equal(n.approve(n.getState().version).ok,false);
- assert.equal(n.resolveIssue(b.id,'Timestamp checked against the original.').ok,true);
+ assert.equal(n.resolveIssue(b.id,'Timestamp is not established by the available excerpts.',{verdict:'not-established',evidence:[]}).ok,true);
  assert.equal(n.approve(n.getState().version).ok,true);
  // A recurring uncertainty may be documented anew and immediately revokes approval.
  assert.equal(n.addIssue({kind:'needs-verification',description:'Need official timestamp'}).ok,true);
@@ -258,7 +258,7 @@ test('review ledger hydrates legacy data and preserves only valid linked issue f
    {...open.issues[0],resolvedVersion:open.version+1},
  ])assert.equal(restoreLocalState({...open,issues:[issue]}),null);
  assert.equal(restoreLocalState({...open,issues:[open.issues[0],open.issues[0]]}),null);
- assert.equal(n.resolveIssue(r.id,'Reviewed original records and confirmed dates.').ok,true);
+ assert.equal(n.resolveIssue(r.id,'Reviewed original records and confirmed dates.',{verdict:'supported',evidence:[{sourceId:'S1',quote}]}).ok,true);
  assert.equal(n.approve(n.getState().version).ok,true);
  const restored=restoreLocalState(n.getState());
  assert.equal(restored.issues[0].status,'resolved');assert.equal(restored.approval,null);
@@ -273,7 +273,7 @@ test('resolution capacity is reserved and large journals keep the wire data rest
  }
  assert.ok(results.length>1&&results.length<24);
  // Even at maximal escaped resolution length the user can close all accepted issues.
- for(const id of results)assert.equal(n.resolveIssue(id,'\u0001'.repeat(489)+' Documented').ok,true);
+ for(const id of results)assert.equal(n.resolveIssue(id,'\u0001'.repeat(289)+' Documented',{verdict:'not-established',evidence:[]}).ok,true);
  assert.equal(n.approve(n.getState().version).ok,true);
  for(let i=0;i<225;i++)assert.equal(n.exportEdition().ok,true);
  const state=n.getState();assert.ok(state.events.length<=200);
@@ -297,7 +297,7 @@ test('a Reddit lead may be filed and reviewed, never linked as factual evidence'
   assert.equal(n.addIssue({kind:'needs-verification',description:'Find the original dated announcement and corroborate this tip.',sourceId:'S2',quote:tip.quote}).ok,true);
   assert.equal(n.addClaim(claim).ok,true);
   assert.equal(n.approve(n.state.version).ok,false); // unresolved lead
-  assert.equal(n.resolveIssue(n.state.issues[0].id,'Reviewed the dated original memo and did not repeat the unsupported community allegation.').ok,true);
+  assert.equal(n.resolveIssue(n.state.issues[0].id,'Reviewed the dated original memo and did not repeat the unsupported community allegation.',{verdict:'not-established',evidence:[{sourceId:'S1',quote}]}).ok,true);
   assert.equal(n.approve(n.state.version).ok,true);
   assert.equal(n.exportEdition().ok,true);
 });

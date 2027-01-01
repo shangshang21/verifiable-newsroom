@@ -1,3 +1,4 @@
+import {validAdjudication} from "./edition-integrity.mjs";
 export const PUBLIC_EDITION = Object.freeze({
   title: "The fictional Riverside Library pilot",
   label: "Illustrative synthetic case · not real reporting",
@@ -45,7 +46,8 @@ const issueLinkValid=(kind,sourceId,quote,sources)=>{
 };
 const issueValid=(x,sources,version)=>{
   if(!x||!ISSUE_KINDS.has(x.kind)||!str(x.description,300)||!Number.isInteger(x.createdVersion)||x.createdVersion<1||x.createdVersion>version||x.id!=="I"+x.createdVersion||!issueLinkValid(x.kind,x.sourceId,x.quote,sources))return false;
-  if(x.status==="open")return x.resolution===""&&x.resolvedVersion===null;
+  if(x.status==="open")return x.resolution===""&&x.resolvedVersion===null&&!Object.hasOwn(x,"adjudication");
+  if(Object.hasOwn(x,"adjudication")&&(!validAdjudication(x.adjudication,sources)||!str(x.resolution,300)))return false;
   return x.status==="resolved"&&str(x.resolution,500)&&x.resolution.trim().length>=10&&Number.isInteger(x.resolvedVersion)&&x.resolvedVersion>x.createdVersion&&x.resolvedVersion<=version;
 };
 export function restoreLocalState(raw){
@@ -62,7 +64,7 @@ export function restoreLocalState(raw){
   for(const issue of issues){if(!issueValid(issue,raw.sources,raw.version)||issueIds.has(issue.id))return null;issueIds.add(issue.id)}
   const events=raw.events.filter(e=>e&&typeof e.seq==="number"&&Number.isInteger(e.seq)&&e.seq>=0&&e.seq<=raw.version&&str(e.detail,200)&&str(e.action,40)&&str(e.at,60)).slice(-200);
   // Approval is intentionally session-local; localStorage does not establish authorized human identity.
-  const restored={version:raw.version,topic:raw.topic,sources:raw.sources.map(({id,title,url,text})=>({id,title,url,text})),claims:raw.claims.map(({claim,sourceId,quote,status})=>({claim,sourceId,quote,status})),issues:issues.map(({id,kind,description,sourceId,quote,status,resolution,createdVersion,resolvedVersion})=>({id,kind,description,sourceId,quote,status,resolution,createdVersion,resolvedVersion})),events:events.map(({seq,action,detail,at})=>({seq,action,detail,at})),approval:null};
+  const restored={version:raw.version,topic:raw.topic,sources:raw.sources.map(({id,title,url,text})=>({id,title,url,text})),claims:raw.claims.map(({claim,sourceId,quote,status})=>({claim,sourceId,quote,status})),issues:issues.map(({id,kind,description,sourceId,quote,status,resolution,createdVersion,resolvedVersion,adjudication})=>({id,kind,description,sourceId,quote,status,resolution,createdVersion,resolvedVersion,...(adjudication?{adjudication:clone(adjudication)}:{})})),events:events.map(({seq,action,detail,at})=>({seq,action,detail,at})),approval:null};
   return new TextEncoder().encode(JSON.stringify(restored)).length<=63500?restored:null;
 }
 export class Newsroom {
@@ -104,13 +106,14 @@ export class Newsroom {
     this.state.issues.push(issue);
     return {...this.record("issue",(id+" opened: "+kind+" — "+issue.description).slice(0,200)),id};
   }
-  resolveIssue(id,resolution){
+  resolveIssue(id,resolution,adjudication){
     const issue=this.state.issues.find(x=>x.id===id&&x.status==="open");
     if(!issue)return fail("Open issue not found.");
-    if(!str(resolution,500)||resolution.trim().length<10)return fail("Document how you reviewed this issue in 10–500 characters.");
-    const resolved={...issue,status:"resolved",resolution:resolution.trim(),resolvedVersion:this.state.version+1};
+    if(!str(resolution,300)||resolution.trim().length<10)return fail("Document your human judgment and any necessary edits in 10–300 characters.");
+    if(!validAdjudication(adjudication,this.state.sources))return fail("Choose a verdict and cite exact excerpt(s) from the selected sources (180 characters total). Only Not established can be recorded without a citation.");
+    const resolved={...issue,status:"resolved",resolution:resolution.trim(),adjudication:clone(adjudication),resolvedVersion:this.state.version+1};
     if(wireBytes({...this.state,events:[],approval:null,issues:this.state.issues.map(x=>x===issue?resolved:x)})>59000)return fail("This case is too large to record the resolution safely.");
-    Object.assign(issue,resolved);return this.record("resolution",(id+" resolved by human review — "+resolved.resolution).slice(0,200));
+    Object.assign(issue,resolved);return this.record("resolution",(id+" human judgment: "+adjudication.verdict+" — "+resolved.resolution).slice(0,200));
   }
   approve(expectedVersion){
     if(expectedVersion!==this.state.version)return fail("The draft changed. Review again.");
