@@ -57,7 +57,7 @@ provider. Use only keys you control and clear the provider profile on shared
 devices. This repository contains no keys.
 
 **Status:** the hardened guide is deployed on the Newsroom site; the Reader is
-unchanged. Updated organizer conformance checks are pending. Both previous historical review site versions returned
+unchanged. Both actual public sites returned **PASS** from the pinned official Stage 1 checker in the [third January 1 no-key run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53095718301). The real model request remains skipped (`no-key-set`). Both previous historical review site versions returned
 **PASS** from the pinned organizer Stage 1 checker in the [updated January 1 no-key GitHub Actions run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53089318032). The prior [baseline run](https://github.com/shangshang21/verifiable-newsroom/actions/runs/53082632547) remains available. The real model request was explicitly
 skipped (`no-key-set`). Live model interoperability, formal entrant
 qualification, and human-efficiency evidence have not yet been established.
