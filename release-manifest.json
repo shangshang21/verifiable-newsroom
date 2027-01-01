@@ -1,6 +1,6 @@
 {
   "approvedOriginInputsDeclared": true,
-  "deploymentStatus": "PUBLIC_BOUNDED_LIVE_BRIDGE_RELEASE_2027_01_01",
+  "deploymentStatus": "PUBLIC_EDITOR_USABILITY_RELEASE_2027_01_01",
   "files": {
     "newsroom": {
       ".well-known/nsdeploy-agent.json": "8bdc61b68f485b18bf41eaa8aecefc543dbc6dd91c43c8e10f7a95dc9926ec4b",
@@ -18,13 +18,13 @@
       "bridge/action-bridge.html": "eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3",
       "bridge/agent-manifest.json": "eff4cd53d86317b0f468b67bf241a2f8adeba0f17aa8578301736bfeedd18a3e",
       "bridge/bridge-actions.js": "5ab1f903d5b5c263aa5aa8cc687c13b5806462d6c091b8de8d2509ff88776dbd",
-      "case-archive-ui.mjs": "c229c8a4020d9f8840771eede41cbff96b155a83e59a6c504fd37d07d217fb85",
+      "case-archive-ui.mjs": "f6770f607e589e5bf26401dcdf5697be7bbe2d6013bd6a328ac3dbbe7e3c9f22",
       "case-archive.mjs": "afd1338b4cba37adc02bccce2631a04a33c36696331ab272533545e9c770811f",
       "core.mjs": "c6f6718bc2962496aaf9c53a648326be2a15da9d9d9a07bd06c140f844234525",
       "edition-integrity.mjs": "845d228c0db111608ea3b284a196c0aeb253f198326c733d5be91433f7983b92",
       "free-evaluation.html": "c44a23e6f2baeee719853560b5bdead2aeb386bf381318da7d942cd89f0e399a",
       "free-evaluation.mjs": "8c057547d48ef129ee5580bfb000e64e42a6d4f7007a873a727900bf0eed463f",
-      "index.html": "eaf5a76f5055911358461cbe1cb74c4066f80e84e04eb2feca4adb372ba6be21",
+      "index.html": "e5d394c84f016a33619aaba8714e74cef7ef2c7e838c67ddeb699112d74c63da",
       "links.json": "49ea5d60cc9ecb8de51cbb4b1585477505026b5956c94f3e5ff6293a8c848a29",
       "live-ledger.mjs": "ebe177e820a1da8584d3b1c038f34669a9c26d30283517d658e15a6486a8a8e9",
       "newsroom.hocon": "4ee8fc0bbe54ae475158aba49ab56f77430b3afb2a58accbc297d98c662dbbc8",
@@ -78,7 +78,7 @@
       "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
       "site-actions.js": "36b1705a7521eaa4de687488e82ea00221b451569e5641af10887b6cd7619380",
       "style.css": "f81c4b537d607f8acdf353fa20da6ac5926802fb111a06b10c690095ab6fc743",
-      "workspace.js": "6d60d3f674696dd42e719a1771cf044bf8b20e2964428059bd027e703ede6a69",
+      "workspace.js": "4dd9285cbea85b513e66144c32776f0647cfcfa9843465b5145a3246183c9e10",
       "turn-evidence.mjs": "c9b077c3dccf6d0c0bc5901f0a5b09fdb2f5f6d06dfc3c9b5a5ed8c51125f2ec"
     },
     "reader": {
@@ -150,7 +150,7 @@
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "PASS_NO_KEY_2027_01_01_RUN_53112259991_MODEL_SKIPPED_NO_KEY_FORMAL_QUALIFICATION_UNCONFIRMED",
+  "fullConformanceStatus": "CURRENT_V10_V8_PENDING_PREVIOUS_V9_V8_PASS_NO_KEY_RUN_53112259991_MODEL_SKIPPED",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",

@@ -136,6 +136,39 @@ function renderArchive(){
   events.replaceChildren(...matching.map(e=>{const li=el("li");const time=el("time",e.at.slice(0,16).replace("T"," ")+" UTC");time.dateTime=e.at;li.append(time,el("span",String(e.seq).padStart(3,"0")+" · "+e.detail));return li}));
   if(search&&!matching.length)events.append(el("li","No matching entries."));
 }
+/** Ephemeral, same-case presentation state only. Never written to the desk,
+ * snapshots, model context or exports. */
+let lastRenderedCase=null;
+export function captureEditorUI(doc=document){
+  const drafts=new Map(),sources=new Set();
+  for(const form of doc.querySelectorAll("#review-issues .resolve-issue-form")){
+    const issue=form.closest("[data-issue-id]")?.dataset.issueId;if(!issue)continue;
+    const fields=new Map();for(const control of form.querySelectorAll("textarea,select"))if(control.id)fields.set(control.id,control.value);
+    drafts.set(issue,fields);
+  }
+  for(const details of doc.querySelectorAll("#source-list details[open][data-source-id]"))sources.add(details.dataset.sourceId);
+  const active=doc.activeElement;let focus=null;
+  if(active?.id&&active.closest?.("#review-issues,#source-list,#claim-list")){
+    focus={id:active.id};
+    if(active.tagName==="TEXTAREA")focus.selection=[active.selectionStart,active.selectionEnd];
+  }
+  return {drafts,sources,focus};
+}
+export function restoreEditorUI(saved,doc=document){
+  if(!saved)return;
+  for(const [issue,fields] of saved.drafts){
+    for(const [id,value] of fields){
+      const control=doc.getElementById(id);
+      if(control?.closest("[data-issue-id]")?.dataset.issueId!==issue)continue;
+      if(control.tagName==="SELECT"&&![...control.options].some(o=>o.value===value))continue;
+      control.value=value;
+    }
+  }
+  for(const id of saved.sources){const details=doc.getElementById("source-details-"+id);if(details)details.open=true}
+  if(saved.focus){const target=doc.getElementById(saved.focus.id);if(target){target.focus({preventScroll:true});if(saved.focus.selection&&target.setSelectionRange)target.setSelectionRange(...saved.focus.selection)}}
+}
+function focusTarget(id){$(id)?.focus({preventScroll:true})}
+function jumpTo(section,heading){window.location.hash=section;focusTarget(heading)}
 function renderIssues(s){
   const list=$("review-issues"),summary=$("issue-summary");if(!list||!summary)return;
   const open=s.issues.filter(x=>x.status==="open").length;
@@ -143,11 +176,12 @@ function renderIssues(s){
   summary.dataset.status=open?"open":"clear";
   list.replaceChildren();
   for(const x of [...s.issues].reverse()){
-    const d=el("article",undefined,"review-issue");d.dataset.status=x.status;d.dataset.issueId=x.id;
+    const d=el("article",undefined,"review-issue");d.dataset.status=x.status;d.dataset.issueId=x.id;d.id="review-"+x.id;d.tabIndex=-1;
     d.append(el("span",`${x.id} / ${x.kind==="contradiction"?"CONTRADICTION":"NEEDS VERIFICATION"} / ${x.status.toUpperCase()}`,"eyebrow"),el("p",x.description));
+    const issueHeading=d.firstElementChild,issueDescription=d.lastElementChild;issueHeading.id="issue-label-"+x.id;issueDescription.id="issue-description-"+x.id;d.setAttribute("aria-labelledby",issueHeading.id+" "+issueDescription.id);
     if(x.sourceId){d.append(el("span",x.sourceId+" / REVIEW EVIDENCE","eyebrow"),el("blockquote",x.quote))}
     if(x.status==="open"){
-      const f=el("form",undefined,"resolve-issue-form");
+      const f=el("form",undefined,"resolve-issue-form");f.setAttribute("aria-labelledby",issueHeading.id+" "+issueDescription.id);
       const field=(name,control,suffix)=>{const label=el("label",name);control.id="resolve-"+x.id+"-"+suffix;label.htmlFor=control.id;label.append(control);f.append(label);return control};
       const verdict=field("Human verdict",el("select"),"verdict");verdict.required=true;
       for(const [value,label] of [["","Choose a judgment"],["supported","Supported"],["contradicted","Contradicted"],["not-established","Not established"]]){const o=el("option",label);o.value=value;verdict.append(o)}
@@ -160,8 +194,8 @@ function renderIssues(s){
       const first=citation(1),second=citation(2);
       f.append(el("p","Use up to two citations, 180 characters total. Only Not established may leave evidence blank; explain the gap.","muted"));
       const reason=field("Human rationale · decision and necessary edits",el("textarea"),"rationale");reason.maxLength=300;reason.minLength=10;reason.required=true;reason.rows=3;reason.placeholder="Why is this wording accepted, rejected, or not established?";
-      const b=el("button","Record human judgment");b.type="submit";f.append(b);
-      f.addEventListener("submit",e=>{e.preventDefault();const evidence=[first,second].filter(v=>v.source.value||v.quote.value.trim()).map(v=>({sourceId:v.source.value,quote:v.quote.value}));show(workspace.resolveIssue(x.id,reason.value,{verdict:verdict.value,evidence}))});d.append(f);
+      const b=el("button","Record human judgment");b.type="submit";b.id="resolve-"+x.id+"-submit";b.setAttribute("aria-label","Record human judgment for "+x.id);f.append(b);
+      f.addEventListener("submit",e=>{e.preventDefault();const evidence=[first,second].filter(v=>v.source.value||v.quote.value.trim()).map(v=>({sourceId:v.source.value,quote:v.quote.value}));const wasFocused=f.contains(document.activeElement);const r=workspace.resolveIssue(x.id,reason.value,{verdict:verdict.value,evidence});show(r);if(r.ok&&wasFocused)focusTarget("review-"+x.id)});d.append(f);
     }else{
       d.append(el("span","RESOLVED IN REV "+String(x.resolvedVersion).padStart(3,"0"),"eyebrow"));
       if(x.adjudication){
@@ -178,7 +212,7 @@ function renderIssues(s){
 function syncIssueForm(){const kind=$("issue-kind"),source=$("issue-source"),quote=$("issue-quote");if(!kind||!source||!quote)return;const both=kind.value==="contradiction"||source.value!==""||quote.value.trim()!=="";source.required=both;quote.required=both;}
 export function refresh(){
   if(!$("topic-status"))return;
-  const s=workspace.getState();persist();
+  const saved=lastRenderedCase===workspace.state?captureEditorUI():null;lastRenderedCase=workspace.state;const s=workspace.getState();persist();
   clearGuideFeedback();
   $("topic-status").textContent=s.topic||"Untitled investigation";
   $("source-num").textContent=String(s.sources.length).padStart(2,"0");
@@ -188,16 +222,16 @@ export function refresh(){
   $("review-state").textContent=leadClaims?"LEAD CLAIMS — REVIEW BLOCKED":s.approval?"APPROVED LOCALLY":open?`${open} OPEN — REVIEW BLOCKED`:"HUMAN REVIEW PENDING";
   $("approve").disabled=!s.topic||!s.claims.length||open>0||leadClaims; $("export").disabled=exportInProgress||!s.approval||open>0||leadClaims;$("export-md").disabled=!s.approval||open>0||leadClaims;
   const sources=$("source-list"); sources.replaceChildren();
-  for(const x of s.sources){const d=el("details");d.append(el("summary",x.id+" / "+x.title));d.append(el("p",x.text));const channel=sourceChannel(x.url),badge=el("span",channelLabel[channel],"channel-label "+channel);d.dataset.channel=channel;d.append(badge);if(x.url){const a=el("a",x.url);a.href=x.url;a.rel="noopener noreferrer";a.target="_blank";d.append(a)} sources.append(d);}
+  for(const x of s.sources){const d=el("details");d.id="source-details-"+x.id;d.dataset.sourceId=x.id;const summary=el("summary",x.id+" / "+x.title);summary.id="source-summary-"+x.id;d.append(summary);d.append(el("p",x.text));const channel=sourceChannel(x.url),badge=el("span",channelLabel[channel],"channel-label "+channel);d.dataset.channel=channel;d.append(badge);if(x.url){const a=el("a",x.url);a.id="source-link-"+x.id;a.href=x.url;a.rel="noopener noreferrer";a.target="_blank";d.append(a)} sources.append(d);}
   if(!s.sources.length)sources.append(el("p","No sources yet. Add a source excerpt or load the clearly labelled sample.","muted"));
   fillSources($("claim-source"),s.sources.filter(sourceCanLink));fillSources($("issue-source"),s.sources,true);syncIssueForm();
   const claims=$("claim-list");claims.replaceChildren();
-  for(const [i,c] of s.claims.entries()){const d=el("article",undefined,"claim");d.append(el("span",c.sourceId+" / EVIDENCE LINK","eyebrow"),el("h3",c.claim),el("blockquote",c.quote));let b=el("button","Remove");b.type="button";b.addEventListener("click",()=>{workspace.removeClaim(i);refresh()});d.append(b);claims.append(d)}
+  for(const [i,c] of s.claims.entries()){const d=el("article",undefined,"claim");d.append(el("span",c.sourceId+" / EVIDENCE LINK","eyebrow"),el("h3",c.claim),el("blockquote",c.quote));let b=el("button","Remove");b.type="button";b.id="remove-claim-"+i;b.setAttribute("aria-label","Remove claim: "+c.claim+" ["+c.sourceId+"]");b.addEventListener("click",()=>{const wasFocused=document.activeElement===b;const r=workspace.removeClaim(i);refresh();if(r.ok&&wasFocused)focusTarget(workspace.state.claims.length?"remove-claim-"+Math.min(i,workspace.state.claims.length-1):"claim-heading")});d.append(b);claims.append(d)}
   if(!s.claims.length)claims.append(el("p","No linked claims yet. An exact source quotation is required.","muted"));
   const brief=$("brief-preview");brief.replaceChildren(el("h3",s.topic||"Untitled investigation"),el("p",s.approval?"Reviewed in this browser; not publicly published.":"Working draft — human review pending.","muted"));
   for(const c of s.claims)brief.append(el("p",c.claim+" ["+c.sourceId+"]"));
   if(s.claims.length){brief.append(el("h3","Sources"));const list=el("ul");for(const id of new Set(s.claims.map(x=>x.sourceId))){const source=s.sources.find(x=>x.id===id);const li=el("li",id+" — "+source.title);if(source.url){const a=el("a"," · Original source");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a)}list.append(li)}brief.append(list)}
-  renderIssues(s);renderArchive();
+  renderIssues(s);renderArchive();restoreEditorUI(saved);
   if(leadClaims)brief.append(el("p","Community-lead claims must be removed and replaced with independently corroborated evidence before approval.","caution"));
   if(open)brief.append(el("p",`${open} unresolved review ${open===1?"issue blocks":"issues block"} this draft from release.`,"caution"));
   updateGuideStatus(s);
@@ -222,7 +256,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("issue-form")?.addEventListener("submit",e=>{e.preventDefault();const r=workspace.addIssue({kind:$("issue-kind").value,description:$("issue-description").value,sourceId:$("issue-source").value,quote:$("issue-quote").value});show(r);if(r.ok){e.target.reset();syncIssueForm()}});
   $("issue-kind")?.addEventListener("change",syncIssueForm);$("issue-source")?.addEventListener("change",syncIssueForm);$("issue-quote")?.addEventListener("input",syncIssueForm);
   $("archive-query")?.addEventListener("input",renderArchive);
-  $("guided-review-start")?.addEventListener("click",()=>{const r=runFixtureStart(workspace,startGuidedReview,"starting the challenge");if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");window.location.hash="claim-ledger"});
+  $("guided-review-start")?.addEventListener("click",()=>{const r=runFixtureStart(workspace,startGuidedReview,"starting the challenge");if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");jumpTo("claim-ledger","claim-heading")});
   $("sample").addEventListener("click",()=>{const r=runFixtureStart(workspace,startFictionalSample,"loading the sample");if(!r.ok){notify(r.reason,"error");return}refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
   function loadHistoricalExercise(){
     const reportBlocked=reason=>{notify(reason,"error");if($("historical-review-status"))$("historical-review-status").textContent=reason};
@@ -230,7 +264,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(!r.ok){reportBlocked(r.reason);return}
     refresh();
     notify("Historical Artemis I exercise loaded from dated NASA excerpts. No model ran. Inspect S1–S3, then resolve the two proposed-angle review issues yourself.","success");
-    window.location.hash="source-book";
+    jumpTo("source-book","source-heading");
     const firstSource=$("source-list")?.querySelector("details");if(firstSource)firstSource.open=true;
     $("source-heading")?.focus({preventScroll:true});
   }

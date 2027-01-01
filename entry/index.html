@@ -58,7 +58,7 @@
         </ol>
       </details>
     </aside>
-    <section id="desk" class="desk" aria-labelledby="topic-status">
+    <section id="desk" tabindex="-1" class="desk" aria-labelledby="topic-status">
       <div class="section-head">
         <div><span class="eyebrow">I / THE EDITORIAL DESK <span class="local-label">BROWSER-LOCAL WORKING COPY</span></span><h2 id="topic-status">Untitled investigation</h2></div>
         <div class="desk-controls"><button id="sample" type="button" class="sample-button">Load fictional sample <span aria-hidden="true">↘</span></button><button id="real-case" type="button">Start historical review</button><button id="save-case" type="button">Save snapshot</button><button id="reset" type="button" class="subtle-button">Reset case</button></div>
@@ -91,7 +91,7 @@
       </details>
       <form id="topic-form" class="topic"><label for="topic">Case title</label><input id="topic" maxlength="180" required placeholder="What are we investigating?"><button>Set title</button></form>
       <div class="columns">
-        <section class="paper desk-page" id="source-book" aria-labelledby="source-heading">
+        <section class="paper desk-page" id="source-book" tabindex="-1" aria-labelledby="source-heading">
           <div class="paper-heading"><span class="eyebrow">01 / SOURCE BOOK</span><h2 id="source-heading" tabindex="-1">Evidence on file</h2><span class="paper-note">Every excerpt has an identity.</span></div>
           <div id="source-list" aria-label="Filed sources"></div>
           <details class="source-directory">
@@ -121,8 +121,8 @@
           </details>
           <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#claim-ledger">Next: claims <span aria-hidden="true">↓</span></a></div>
         </section>
-        <section class="paper desk-page" id="claim-ledger" aria-labelledby="claim-heading">
-          <div class="paper-heading"><span class="eyebrow">02 / CLAIM LEDGER</span><h2 id="claim-heading">Trace every line</h2><span class="paper-note">A claim must point to an exact excerpt from an eligible source.</span></div>
+        <section class="paper desk-page" id="claim-ledger" tabindex="-1" aria-labelledby="claim-heading">
+          <div class="paper-heading"><span class="eyebrow">02 / CLAIM LEDGER</span><h2 id="claim-heading" tabindex="-1">Trace every line</h2><span class="paper-note">A claim must point to an exact excerpt from an eligible source.</span></div>
           <div id="claim-list" aria-label="Draft claims"></div>
           <details class="form-fold" open>
             <summary><span>Link a draft claim</span><span class="fold-caption">Manual entry</span></summary>
@@ -137,8 +137,8 @@
           <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#red-pencil">Next: review <span aria-hidden="true">↓</span></a></div>
         </section>
       </div>
-      <section class="paper review-notebook desk-page" id="red-pencil" aria-labelledby="review-heading">
-        <div class="paper-heading"><span class="eyebrow">03 / RED PENCIL DESK</span><h2 id="review-heading">Before the ink dries.</h2><span class="paper-note">Record a human verdict, exact evidence where available, and a brief reason for each open issue.</span></div>
+      <section class="paper review-notebook desk-page" id="red-pencil" tabindex="-1" aria-labelledby="review-heading">
+        <div class="paper-heading"><span class="eyebrow">03 / RED PENCIL DESK</span><h2 id="review-heading" tabindex="-1">Before the ink dries.</h2><span class="paper-note">Record a human verdict, exact evidence where available, and a brief reason for each open issue.</span></div>
         <p id="issue-summary" role="status" aria-live="polite">No review issues recorded.</p>
         <div class="review-notebook-grid">
           <div id="review-issues" aria-label="Review issues"></div>
@@ -155,8 +155,8 @@
         </div>
         <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#edition-proof">Next: preview <span aria-hidden="true">↓</span></a></div>
       </section>
-      <section class="paper edition-sheet desk-page" id="edition-proof" aria-labelledby="preview-heading">
-        <div class="paper-heading"><span class="eyebrow">WORKING COPY / EVIDENCE-LINKED</span><h2 id="preview-heading">Edition preview</h2><span class="paper-note">Read the actual draft before approving this revision.</span></div>
+      <section class="paper edition-sheet desk-page" id="edition-proof" tabindex="-1" aria-labelledby="preview-heading">
+        <div class="paper-heading"><span class="eyebrow">WORKING COPY / EVIDENCE-LINKED</span><h2 id="preview-heading" tabindex="-1">Edition preview</h2><span class="paper-note">Read the actual draft before approving this revision.</span></div>
         <div id="brief-preview"></div>
       </section>
       <div class="seal">
@@ -199,7 +199,7 @@
     </section>
     <section id="archive" class="archive" aria-labelledby="archive-heading">
       <div class="archive-revisions">
-        <span class="eyebrow">IV / AUDIT TRAIL</span><h2 id="archive-heading">Archive<span>.</span></h2><p>Actual local revisions, newest first. No simulated work.</p><label for="archive-query" class="archive-search-label">Find a revision by date or keyword<input type="search" id="archive-query" placeholder="Try a source title or review action" autocomplete="off"></label><p id="archive-count" role="status" aria-live="polite" class="small"></p><ol id="events" aria-label="Revision log"></ol>
+        <span class="eyebrow">IV / AUDIT TRAIL</span><h2 id="archive-heading" tabindex="-1">Archive<span>.</span></h2><p>Actual local revisions, newest first. No simulated work.</p><label for="archive-query" class="archive-search-label">Find a revision by date or keyword<input type="search" id="archive-query" placeholder="Try a source title or review action" autocomplete="off"></label><p id="archive-count" role="status" aria-live="polite" class="small"></p><ol id="events" aria-label="Revision log"></ol>
       </div>
       <aside class="archive-note">
         <span class="eyebrow">READING THE RECORD</span><h3>Memory is made of edits.</h3><p>The archive is a local working record, not an externally authenticated log. Exports preserve the reviewed revision; later edits require fresh human approval.</p><a class="text-link" href="#desk">Return to working copy <span aria-hidden="true">↗</span></a><a class="text-link" href="#public-wire">View what peers can read <span aria-hidden="true">↗</span></a>

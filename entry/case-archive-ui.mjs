@@ -43,7 +43,7 @@ export function bindCaseArchive({workspace,refresh,notify,currentKey,doc=documen
       head.append(date,el("span","REV "+String(record.version).padStart(3,"0")));
       item.append(head,el("h4",record.title),el("p",`${record.sources} sources · ${record.claims} claims · ${record.openIssues} open review issues`));
       const actions=el("div",undefined,"case-record-actions"),open=el("button","Open saved case"),remove=el("button","Remove snapshot");
-      open.type="button";remove.type="button";open.dataset.caseId=record.id;remove.dataset.caseId=record.id;
+      open.type="button";remove.type="button";open.setAttribute("aria-label","Open saved case: "+record.title+" (revision "+record.version+")");remove.setAttribute("aria-label","Remove snapshot: "+record.title+" (revision "+record.version+")");open.dataset.caseId=record.id;remove.dataset.caseId=record.id;
       open.addEventListener("click",()=>{
         if(!canOperate(true))return;
         const selected=archive.get(record.id);
@@ -53,7 +53,7 @@ export function bindCaseArchive({workspace,refresh,notify,currentKey,doc=documen
       });
       remove.addEventListener("click",()=>{
         if(!confirm("Permanently remove this local saved snapshot? Your current working case will not be changed."))return;
-        const removed=archive.remove(record.id);report(removed.ok?"Local snapshot removed.":removed.reason,removed.ok?"success":"error");render();
+        const removed=archive.remove(record.id);report(removed.ok?"Local snapshot removed.":removed.reason,removed.ok?"success":"error");render();if(removed.ok)query.focus();
       });
       actions.append(open,remove);item.append(actions);list.append(item);
     }
