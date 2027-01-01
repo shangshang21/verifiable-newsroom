@@ -194,3 +194,9 @@ footer b{color:var(--ink)}
 #reviewed-edition .source-fold p{white-space:pre-wrap;overflow-wrap:anywhere}
 #package-clear{margin-bottom:6px}
 #package-clear[hidden],#reviewed-edition[hidden]{display:none}
+
+/* Independent, bounded conversation evidence metadata. */
+.turn-evidence{border:1px solid #b6a994;background:#f7f1df;color:#2b302b;padding:12px 14px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.turn-evidence h3{font-size:15px;margin:0 0 4px}
+.turn-evidence p{font-size:12px;line-height:1.45;margin:4px 0}
+#turn-evidence-status{font-size:13px;font-weight:700;border-top:1px solid #b6a994;margin-top:8px;padding-top:6px}

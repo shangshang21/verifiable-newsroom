@@ -70,6 +70,11 @@
         <p>With your own authorized provider configuration, the browser runtime asks the newsroom's agent only after your consent. Its request is about the fictional sample only. No access to private drafts or publishing.</p>
         <p class="privacy-note"><b>Authorized model key required for live AI.</b> Provider usage limits and charges may apply. Do not paste secrets into the conversation. The public read and file checker work without a model key.</p>
       </div>
+      <section class="turn-evidence" aria-labelledby="turn-evidence-title">
+        <h3 id="turn-evidence-title">Evidence action record</h3>
+        <p>Independent of the model's words. This records only conversation tool execution; manual desk and keyless public packet checks are separate.</p>
+        <div id="turn-evidence-status" role="status" aria-live="polite">No conversation turn yet.</div>
+      </section>
       <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
     </section>
   </main>
@@ -87,6 +92,6 @@
   </dialog>
   <script type="module" src="./peer-read.js"></script>
   <script type="module" src="./file-verify.mjs"></script>
-  <script type="module">import{boot}from "./runtime/index.js";boot("#agent-app",{originUrl:new URL("./",location.href).href,sandboxWorkerUrl:new URL("./runtime/sandbox-worker.js",location.href).href})</script>
+  <script type="module">import{boot}from "./runtime/index.js";import{bindTurnEvidence}from "./turn-evidence.mjs";try{const{trace}=await boot("#agent-app",{originUrl:new URL("./",location.href).href,sandboxWorkerUrl:new URL("./runtime/sandbox-worker.js",location.href).href});bindTurnEvidence(trace,"reader")}catch{document.getElementById("turn-evidence-status").textContent="Agent evidence status unavailable."}</script>
 </body>
 </html>

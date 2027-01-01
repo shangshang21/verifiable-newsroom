@@ -1,6 +1,6 @@
 {
   "approvedOriginInputsDeclared": true,
-  "deploymentStatus": "PUBLIC_EVIDENCE_REVIEW_RELEASE_2027_01_01",
+  "deploymentStatus": "PUBLIC_TURN_EVIDENCE_RELEASE_2027_01_01",
   "files": {
     "newsroom": {
       ".well-known/nsdeploy-agent.json": "8bdc61b68f485b18bf41eaa8aecefc543dbc6dd91c43c8e10f7a95dc9926ec4b",
@@ -14,7 +14,7 @@
       "ambience.mjs": "bd85a2515ab5699160451de9da2311e6aca8c5ff50a4d453f96fecbbc62a0c1e",
       "art/newsroom.jpg": "a072763b0620fe08bc955f88f9b33aa32e5aeb3f7507d97a333b2c860c178467",
       "assistant.css": "1b8a8387b17374f41b7769536a3c4532634ba7bf7985d755e06ab278f249a2cf",
-      "boot.js": "d2c1448e89f3d72a1cf03d15efba1d709a6e94864f1dce1d1abadde91c417d83",
+      "boot.js": "71bf34839e1572e13256f279e79be4fe2a9c424b1c67ab95bc3be437926ab698",
       "bridge/action-bridge.html": "eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3",
       "bridge/agent-manifest.json": "eff4cd53d86317b0f468b67bf241a2f8adeba0f17aa8578301736bfeedd18a3e",
       "bridge/bridge-actions.js": "5ab1f903d5b5c263aa5aa8cc687c13b5806462d6c091b8de8d2509ff88776dbd",
@@ -24,7 +24,7 @@
       "edition-integrity.mjs": "845d228c0db111608ea3b284a196c0aeb253f198326c733d5be91433f7983b92",
       "free-evaluation.html": "c44a23e6f2baeee719853560b5bdead2aeb386bf381318da7d942cd89f0e399a",
       "free-evaluation.mjs": "8c057547d48ef129ee5580bfb000e64e42a6d4f7007a873a727900bf0eed463f",
-      "index.html": "53a8398b880a5ebfd444571c97215f9c94c8398df8355fb858486195d7e34f7d",
+      "index.html": "eaf5a76f5055911358461cbe1cb74c4066f80e84e04eb2feca4adb372ba6be21",
       "links.json": "49ea5d60cc9ecb8de51cbb4b1585477505026b5956c94f3e5ff6293a8c848a29",
       "live-ledger.mjs": "ebe177e820a1da8584d3b1c038f34669a9c26d30283517d658e15a6486a8a8e9",
       "newsroom.hocon": "4ee8fc0bbe54ae475158aba49ab56f77430b3afb2a58accbc297d98c662dbbc8",
@@ -77,8 +77,9 @@
       "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
       "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
       "site-actions.js": "36b1705a7521eaa4de687488e82ea00221b451569e5641af10887b6cd7619380",
-      "style.css": "c5580d0c446bba464443e8468dc3299f3b91695ddc99e67a6fa8e3a3f9e82c85",
-      "workspace.js": "6d60d3f674696dd42e719a1771cf044bf8b20e2964428059bd027e703ede6a69"
+      "style.css": "f81c4b537d607f8acdf353fa20da6ac5926802fb111a06b10c690095ab6fc743",
+      "workspace.js": "6d60d3f674696dd42e719a1771cf044bf8b20e2964428059bd027e703ede6a69",
+      "turn-evidence.mjs": "c9b077c3dccf6d0c0bc5901f0a5b09fdb2f5f6d06dfc3c9b5a5ed8c51125f2ec"
     },
     "reader": {
       ".well-known/nsdeploy-agent.json": "df7ed20e56218647b58eb41e81ceb3030dd084267d046feeb930b224c8a92324",
@@ -92,12 +93,12 @@
       "bridge/agent-manifest.json": "754ec682afda021d936b982a08f89c46419700e30a207b9bd8e702c006577823",
       "edition-integrity.mjs": "845d228c0db111608ea3b284a196c0aeb253f198326c733d5be91433f7983b92",
       "file-verify.mjs": "572c414349e6aa1d5ad4f3624ac1dbc0be3e09a8b66f1d1f5a49ef5ba20b6035",
-      "index.html": "1b8f3079174ebf6667e491590f10f9da19290ed1689596d2fc4f45b96692a1ef",
+      "index.html": "d9f638cb3e74f8a42858cb002f348dd5e8b8c347ed9f882ccfbd78b03f658677",
       "links.json": "978241a005c92435cd3da33469bfe525992cf1ded1993d1e10769ca8f88223cf",
       "peer-config.js": "cb9f8484896398556b705e5a6ef8cafd93c572ef4177f780c4f1b28ba7b3ec8c",
       "peer-read.js": "71b973254776d0e7ac8340d089c2937101113f61ee3f51d6be9560ee01b6fade",
       "public-receipt.mjs": "69ec895adf2c4d442fe19bed0059b6e0c6217a3ae2ce5e4ba7de3a05d5c44849",
-      "reader.css": "2aa221d57202337c5b6fb4b43765f8dd27860ab0f52675b6fbfd4e1fe59eb29a",
+      "reader.css": "cb86cd3825c7a069b08aefa21d358488f39f92e7d71ae9f9c161bbff7ed26a3c",
       "reader.hocon": "2eaa1050b0192a46207a44c1a02248dd5d9a142d4db2d54e0d573e8d2d935707",
       "reader.network.json": "4bc1717a244ab8333a0950beaf5563d70e65f6b7288ecfb44006e385ea60fd0e",
       "runtime/LICENSE.txt": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
@@ -139,20 +140,14 @@
       "runtime/turn-status.js": "378393e6a8939c5f1cd5dc3bc659c4e6835d6fb6aeff5adf09900db9986edbc0",
       "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
       "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
-      "site-actions.js": "db1ff4a83e4b666d123936aefc4656083e4990462e271ea36b567f777b72f041"
+      "site-actions.js": "db1ff4a83e4b666d123936aefc4656083e4990462e271ea36b567f777b72f041",
+      "turn-evidence.mjs": "c9b077c3dccf6d0c0bc5901f0a5b09fdb2f5f6d06dfc3c9b5a5ed8c51125f2ec"
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "PASS_BOTH_NO_KEY_REAL_MODEL_SKIPPED",
+  "fullConformanceStatus": "PENDING_NO_KEY_CHECK",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",
-  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/",
-  "officialConformance": {
-    "runUrl": "https://github.com/shangshang21/verifiable-newsroom/actions/runs/53103529085",
-    "twoSitesPass": true,
-    "realModelRequestMade": false,
-    "realModelFault": "no-key-set",
-    "formalEntrantQualification": "not_confirmed"
-  }
+  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/"
 }
