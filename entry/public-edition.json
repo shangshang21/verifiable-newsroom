@@ -1,0 +1,39 @@
+{
+  "title": "The fictional Riverside Library pilot",
+  "label": "Illustrative synthetic case · not real reporting",
+  "note": "These independently authored fictional source excerpts illustrate evidence linking. No claim concerns a real institution.",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Library board meeting (fictional)",
+      "url": "",
+      "text": "The Riverside Library board approved a six-week evening-hours pilot. The pilot begins on 6 January. The board did not approve a permanent change."
+    },
+    {
+      "id": "S2",
+      "title": "Staff announcement (fictional)",
+      "url": "",
+      "text": "The library will stay open until 20:00 on Tuesdays and Thursdays during the six-week pilot. Regular hours apply on other days."
+    },
+    {
+      "id": "S3",
+      "title": "Budget memo (fictional)",
+      "url": "",
+      "text": "The pilot has a spending ceiling of 2,400 fictional currency units. Actual spending and attendance will be reviewed after the pilot."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The board approved a six-week trial, not a permanent change.",
+      "sourceId": "S1",
+      "quote": "The Riverside Library board approved a six-week evening-hours pilot. The pilot begins on 6 January. The board did not approve a permanent change.",
+      "status": "evidence-linked"
+    },
+    {
+      "claim": "Tuesday and Thursday closing time is 20:00 during the trial.",
+      "sourceId": "S2",
+      "quote": "The library will stay open until 20:00 on Tuesdays and Thursdays during the six-week pilot.",
+      "status": "evidence-linked"
+    }
+  ]
+}

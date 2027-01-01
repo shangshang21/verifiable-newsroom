@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A verifiable editorial desk for evidence, review and open agent networks.">
+  <meta name="theme-color" content="#f4efdf">
+  <title>The Verifiable Newsroom</title>
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./assistant.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./boot.js"></script>
+  <script type="module" src="./public-wire.js"></script>
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to editorial desk</a>
+  <header class="mast">
+    <a href="#top" class="brand" aria-label="The Verifiable Newsroom, home">
+      <b>V<span>.</span>N<span>.</span></b><span class="brand-title">THE VERIFIABLE<br>NEWSROOM</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#desk">Desk</a><a href="#public-wire">Public wire</a><a href="#assistant">Agents</a><a href="#archive">Archive</a>
+    </nav>
+    <span class="edition"><i aria-hidden="true"></i> VOL. 01 &nbsp;·&nbsp; FIELD EDITION</span>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker">A NEWSROOM FOR THE OPEN AGENTIC WEB</p>
+        <h1 id="hero-title">Every story<br>leaves a <em>trace.</em></h1>
+        <p class="lede">Turn public evidence into a reviewable story, without losing a single source. Three cooperating agents. One human decision.</p>
+        <div class="hero-actions">
+          <a class="cta" href="#walkthrough">Try the review gate <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="#public-wire">Read the public wire <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="hero-footnote"><span class="mini-mark" aria-hidden="true"></span> No key needed for the guided review. Local work and the public wire stay separate.</p>
+      </div>
+      <figure class="hero-art">
+        <div class="art-window"><img src="art/newsroom.jpg" width="1280" height="800" alt="Ink illustration of a small nighttime newspaper office, adapted from the original newsroom project"></div>
+        <figcaption><span><b>FIG. 01</b> / THE INK NEWSROOM</span><span>ORIGINAL PROJECT ARCHIVE</span></figcaption>
+      </figure>
+    </section>
+    <aside class="editorial-strip" aria-label="Editorial principles">
+      <span><b>01.</b> Keep the source.</span><span><b>02.</b> Link the evidence.</span><span><b>03.</b> Review the meaning.</span><span><b>04.</b> Release deliberately.</span>
+    </aside>
+    <aside class="onboarding" id="walkthrough" aria-label="Evaluation routes">
+      <details class="evaluation-guide" open>
+        <summary>
+          <span class="guide-primary"><b>START HERE</b> How to try the newsroom</span>
+          <span class="guide-secondary">Manual desk and public wire: no key. Live AI: authorized model key required.</span>
+        </summary>
+        <ol class="guide-routes">
+          <li class="guide-challenge"><span class="guide-index">01 / NO KEY · HANDS-ON</span><h3>Stop a story before release.</h3><p>Three fictional source records, two linked claims, one unresolved editorial question. Inspect the citation, resolve the issue in your own words, then approve and export.</p><button type="button" id="guided-review-start">Start the review challenge <span aria-hidden="true">↘</span></button><p class="guide-status" id="guided-review-status" role="status">No case loaded.</p><nav class="guide-jumps" aria-label="Review challenge shortcuts"><a href="#claim-ledger">Evidence</a><a href="#red-pencil">Review</a><a href="#edition-proof">Release</a></nav></li>
+          <li><span class="guide-index">02 / NO KEY</span><a href="#public-wire">Inspect the public wire</a><p>Read the fixed specimen and its exact packet. <a href="https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/">Visit the separate Reader peer</a> to check the same public edition after explicit consent.</p></li>
+          <li><span class="guide-index">03 / KEY REQUIRED</span><a href="#assistant">Convene live agents</a><p>Choose a supported model provider and use your own authorized key. Ask the evidence reviewer to inspect the local desk. Provider usage limits and charges apply; approval stays human.</p></li>
+        </ol>
+      </details>
+    </aside>
+    <section id="desk" class="desk" aria-labelledby="topic-status">
+      <div class="section-head">
+        <div><span class="eyebrow">I / THE EDITORIAL DESK <span class="local-label">BROWSER-LOCAL WORKING COPY</span></span><h2 id="topic-status">Untitled investigation</h2></div>
+        <div class="desk-controls"><button id="sample" type="button" class="sample-button">Load fictional sample <span aria-hidden="true">↘</span></button><button id="real-case" type="button">Load dated source test</button><button id="save-case" type="button">Save snapshot</button><button id="reset" type="button" class="subtle-button">Reset case</button></div>
+      </div>
+      <div class="desk-context">
+        <span><b>Working copy, not public.</b> Peer agents can read only the fixed public wire below. Your chosen model may receive excerpts if you ask it to read this desk.</span>
+        <div class="desk-context-links"><a class="text-link" href="#case-cabinet">Saved cases <span aria-hidden="true">↘</span></a><a class="text-link" href="#public-wire">See public wire <span aria-hidden="true">↘</span></a></div>
+      </div>
+      <p role="status" id="notice">Your workspace is stored in this browser only. Choose a model provider before using the assistant.</p>
+      <div class="metrics" aria-label="Current case metrics">
+        <div><span>SOURCES ON FILE</span><strong id="source-num">00</strong></div>
+        <div><span>LINKED CLAIMS</span><strong id="claim-num">00</strong></div>
+        <div><span>LOCAL VERSION</span><strong id="version">REV 000</strong></div>
+        <div class="review"><span>EDITORIAL STATUS</span><strong id="review-state" role="status">HUMAN REVIEW PENDING</strong></div>
+      </div>
+      <nav id="desk-index" class="desk-index" aria-label="Working copy sections">
+        <a href="#source-book"><span>01</span> Sources</a>
+        <a href="#claim-ledger"><span>02</span> Claims</a>
+        <a href="#red-pencil"><span>03</span> Review</a>
+        <a href="#edition-proof"><span>04</span> Preview / export</a>
+      </nav>
+      <details class="workflow-disclosure" open>
+      <summary><span class="eyebrow">WORKFLOW / DESK CONTENTS &amp; REAL AGENT ACTIVITY</span><span>Manual work and agent activity are shown separately.</span></summary>
+      <div class="pipeline" aria-label="Editorial workflow">
+        <article class="step" data-step="sources"><span class="step-index">01 <span>AGENT</span></span><h3>Source librarian</h3><p>Find and file authorized excerpts; keep the original record.</p><span class="step-state">Source book</span></article>
+        <article class="step" data-step="claims"><span class="step-index">02 <span>AGENT</span></span><h3>Evidence reviewer</h3><p>Link a claim to exact source wording.</p><span class="step-state">Claim ledger</span></article>
+        <article class="step" data-step="editor"><span class="step-index">03 <span>AGENT</span></span><h3>Editor</h3><p>Organize the linked claims for review.</p><span class="step-state">Local draft</span></article>
+        <article class="step" data-step="release"><span class="step-index">04 <span>HUMAN</span></span><h3>Human desk</h3><p>Approve the exact revision before export.</p><span class="step-state">Release gate</span></article>
+      </div>
+      </details>
+      <form id="topic-form" class="topic"><label for="topic">Case title</label><input id="topic" maxlength="180" required placeholder="What are we investigating?"><button>Set title</button></form>
+      <div class="columns">
+        <section class="paper desk-page" id="source-book" aria-labelledby="source-heading">
+          <div class="paper-heading"><span class="eyebrow">01 / SOURCE BOOK</span><h2 id="source-heading">Evidence on file</h2><span class="paper-note">Every excerpt has an identity.</span></div>
+          <div id="source-list" aria-label="Filed sources"></div>
+          <details class="source-directory">
+            <summary><span><span class="eyebrow">THE ENGLISH-LANGUAGE WIRE</span> Where to look for a story</span><span class="fold-caption">Open a source ↗</span></summary>
+            <p class="source-directory-note">Choose an external source, find its original dated page, then file a short excerpt you are permitted to use. These are browsing links, not live feeds. No case title or draft is sent to these websites.</p>
+            <div class="source-channel">
+              <div><span class="channel-label primary">PRIMARY RECORDS</span><b>Official announcements &amp; data</b><p>Check the original release, date, context and limitations.</p></div>
+              <nav aria-label="Primary source channels"><a href="https://www.gov.uk/search/news-and-communications" target="_blank" rel="noopener noreferrer">GOV.UK news ↗</a><a href="https://www.ons.gov.uk/releasecalendar" target="_blank" rel="noopener noreferrer">UK ONS releases ↗</a><a href="https://www.bls.gov/feed/" target="_blank" rel="noopener noreferrer">US BLS updates ↗</a><a href="https://www.nasa.gov/rss-feeds/" target="_blank" rel="noopener noreferrer">NASA feeds ↗</a><a href="https://www.sec.gov/about/rss-feeds" target="_blank" rel="noopener noreferrer">SEC filings ↗</a></nav>
+            </div>
+            <div class="source-channel">
+              <div><span class="channel-label reporting">REPORTING</span><b>Independent news coverage</b><p>Cross-check attributed reporting with primary material when possible. Respect publisher permissions.</p></div>
+              <nav aria-label="News reporting channels"><a href="https://www.reuters.com/" target="_blank" rel="noopener noreferrer">Reuters ↗</a><a href="https://apnews.com/" target="_blank" rel="noopener noreferrer">Associated Press ↗</a></nav>
+            </div>
+            <div class="source-channel">
+              <div><span class="channel-label lead">LEADS ONLY</span><b>Public conversations</b><p>A community tip can start an investigation, not establish a fact. Corroborate independently.</p></div>
+              <nav aria-label="Community lead channels"><a href="https://www.reddit.com/" target="_blank" rel="noopener noreferrer">Reddit ↗</a></nav>
+            </div>
+          </details>
+          <details class="form-fold" open>
+            <summary><span>File a new source</span><span class="fold-caption">Manual entry</span></summary>
+            <form id="source-form">
+            <label for="source-title">Source title<input id="source-title" required maxlength="120" placeholder="Title, date or document name"></label>
+            <label for="source-url">Original public link <small>(optional)</small><input id="source-url" type="url" placeholder="https://…"><span class="source-url-hint" id="source-url-hint">Prefer the original dated page. Domain hints are not identity or fact verification.</span></label>
+            <label for="source-text">Source excerpt<textarea id="source-text" required maxlength="6000" rows="4" placeholder="Paste text you are permitted to use."></textarea></label>
+            <button class="ink">File source <span aria-hidden="true">＋</span></button>
+            </form>
+          </details>
+          <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#claim-ledger">Next: claims <span aria-hidden="true">↓</span></a></div>
+        </section>
+        <section class="paper desk-page" id="claim-ledger" aria-labelledby="claim-heading">
+          <div class="paper-heading"><span class="eyebrow">02 / CLAIM LEDGER</span><h2 id="claim-heading">Trace every line</h2><span class="paper-note">A claim must point to an exact excerpt from an eligible source.</span></div>
+          <div id="claim-list" aria-label="Draft claims"></div>
+          <details class="form-fold" open>
+            <summary><span>Link a draft claim</span><span class="fold-caption">Manual entry</span></summary>
+            <form id="claim-form">
+            <label for="claim-text">Draft claim<textarea id="claim-text" required maxlength="400" rows="2" placeholder="One proposed statement"></textarea></label>
+            <label for="claim-source">Source<select id="claim-source" required></select></label>
+            <label for="quote-text">Exact quotation<textarea id="quote-text" required maxlength="1000" rows="3" placeholder="Copy the exact supporting words"></textarea></label>
+            <button class="ink">Link evidence <span aria-hidden="true">↗</span></button>
+            </form>
+          </details>
+          <p class="caution"><b>Editorial note:</b> An exact quotation match establishes provenance, not semantic truth. Community leads cannot be linked as factual evidence until independently corroborated. Review the meaning yourself.</p>
+          <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#red-pencil">Next: review <span aria-hidden="true">↓</span></a></div>
+        </section>
+      </div>
+      <section class="paper review-notebook desk-page" id="red-pencil" aria-labelledby="review-heading">
+        <div class="paper-heading"><span class="eyebrow">03 / RED PENCIL DESK</span><h2 id="review-heading">Before the ink dries.</h2><span class="paper-note">Open questions and conflicting evidence must be resolved explicitly.</span></div>
+        <p id="issue-summary" role="status" aria-live="polite">No review issues recorded.</p>
+        <div class="review-notebook-grid">
+          <div id="review-issues" aria-label="Review issues"></div>
+          <details class="form-fold" open>
+            <summary><span>Record a review issue</span><span class="fold-caption">Manual entry</span></summary>
+            <form id="issue-form">
+            <label for="issue-kind">Issue type<select id="issue-kind" required><option value="needs-verification">Needs verification</option><option value="contradiction">Contradictory evidence</option></select></label>
+            <label for="issue-description">What needs review?<textarea id="issue-description" required maxlength="300" rows="3" placeholder="Describe the unresolved point."></textarea></label>
+            <label for="issue-source">Relevant source <small>(optional for verification)</small><select id="issue-source"><option value="">No source selected</option></select></label>
+            <label for="issue-quote">Exact excerpt <small>(required for contradictions)</small><textarea id="issue-quote" maxlength="1000" rows="3" placeholder="Copy the conflicting or relevant wording."></textarea></label>
+            <button class="ink">File review issue <span aria-hidden="true">＋</span></button>
+            </form>
+          </details>
+        </div>
+        <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#edition-proof">Next: preview <span aria-hidden="true">↓</span></a></div>
+      </section>
+      <section class="paper edition-sheet desk-page" id="edition-proof" aria-labelledby="preview-heading">
+        <div class="paper-heading"><span class="eyebrow">WORKING COPY / EVIDENCE-LINKED</span><h2 id="preview-heading">Edition preview</h2><span class="paper-note">Read the actual draft before approving this revision.</span></div>
+        <div id="brief-preview"></div>
+      </section>
+      <div class="seal">
+        <div class="seal-monogram" aria-hidden="true"><span>V.N.</span><small>REVIEW<br>DESK</small></div>
+        <div class="seal-copy"><span class="eyebrow">04 / EDITORIAL RELEASE</span><h3>Nothing leaves until you approve.</h3><p>Local export only. Edits invalidate approval; this never publishes your investigation.</p></div>
+        <div class="seal-actions"><button class="ink" id="approve" type="button">Approve exact revision</button><button id="export-md" type="button">Export reviewed brief</button><button id="export" type="button">Export reviewed JSON <span aria-hidden="true">↓</span></button></div>
+      </div>
+      <div class="desk-page-links"><a href="#desk-index">Index</a><a href="#archive">Review history <span aria-hidden="true">↗</span></a></div>
+    </section>
+    <section id="public-wire" class="wire-section" aria-labelledby="wire-heading">
+      <div class="section-head">
+        <div><span class="eyebrow">II / THE PUBLIC WIRE <span class="wire-label">FIXED READ-ONLY SPECIMEN</span></span><h2 id="wire-heading">A story another agent may read<span>.</span></h2></div>
+        <a class="text-link" href="./public-edition.json">View exact shared packet <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="wire-wrap">
+        <div class="wire-explainer"><span class="eyebrow">THE DISCLOSURE BOUNDARY</span><h3>Public evidence.<br>Private work.</h3><p>Only this fixed specimen is available to a partner site's agent. Your local edits, review history, credentials and model conversation are not part of it.</p><a href="#assistant" class="text-link">Continue to the agent network <span aria-hidden="true">↘</span></a></div>
+        <article class="wire-edition" aria-label="Exact public evidence packet">
+          <div class="wire-mast"><span>V.N. / PUBLIC EDITION</span><span>ILLUSTRATIVE ONLY</span></div>
+          <div id="public-wire-content" aria-live="polite"><p class="muted">Loading fixed packet…</p></div>
+          <noscript><p>This public packet is available as <a href="./public-edition.json">read-only JSON</a>.</p></noscript>
+        </article>
+      </div>
+    </section>
+    <section class="agent-section" id="assistant" aria-labelledby="agent-heading">
+      <div class="section-head">
+        <div><span class="eyebrow">III / OPEN AGENT NETWORK</span><h2 id="agent-heading">Convene the editorial team<span>.</span></h2></div>
+        <a class="text-link" href="./agent-manifest.json">View open manifest <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="agent-intro">
+        <p>The network runs in your browser, using the model provider you select. Ask it to work with the evidence on your desk. It cannot publish the draft on your behalf.</p>
+        <p class="privacy-note"><b>Privacy:</b> Pasted source excerpts may be sent to your chosen model when you ask the assistant to read them. Do not paste secrets.</p>
+      </div>
+      <p id="assistant-status" role="status">Connecting runtime…</p>
+      <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+    </section>
+    <section id="archive" class="archive" aria-labelledby="archive-heading">
+      <div class="archive-revisions">
+        <span class="eyebrow">IV / AUDIT TRAIL</span><h2 id="archive-heading">Archive<span>.</span></h2><p>Actual local revisions, newest first. No simulated work.</p><label for="archive-query" class="archive-search-label">Find a revision by date or keyword<input type="search" id="archive-query" placeholder="Try a source title or review action" autocomplete="off"></label><p id="archive-count" role="status" aria-live="polite" class="small"></p><ol id="events" aria-label="Revision log"></ol>
+      </div>
+      <aside class="archive-note">
+        <span class="eyebrow">READING THE RECORD</span><h3>Memory is made of edits.</h3><p>The archive is a local working record, not an externally authenticated log. Exports preserve the reviewed revision; later edits require fresh human approval.</p><a class="text-link" href="#desk">Return to working copy <span aria-hidden="true">↗</span></a><a class="text-link" href="#public-wire">View what peers can read <span aria-hidden="true">↗</span></a>
+        <section id="case-cabinet" class="case-cabinet" aria-labelledby="case-cabinet-heading">
+          <div class="case-cabinet-head"><span class="eyebrow">LOCAL / SAVED CASES</span><h3 id="case-cabinet-heading">The case cabinet.</h3><p>Save a separate working snapshot, then resume it later. Switching cases saves filed work first. Every reopened case needs fresh approval.</p></div>
+          <button type="button" id="save-case-from-archive" class="case-save">Save working snapshot</button>
+          <label for="case-query" class="archive-search-label">Find a case by title or saved date<input type="search" id="case-query" placeholder="Case title or YYYY-MM-DD" autocomplete="off"></label>
+          <p id="case-archive-count" class="small" aria-live="polite"></p>
+          <p class="case-cabinet-privacy">Only this browser; up to 12 snapshots / 512 KiB, with no automatic eviction. Unsubmitted form text, assistant conversations and provider credentials are not archived. Do not file secrets. Clearing browser data can remove snapshots.</p><p id="case-archive-status" role="status" aria-live="polite">Ready to save filed work.</p>
+          <ul id="case-list" aria-label="Saved local case snapshots"></ul>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <footer><b>THE VERIFIABLE NEWSROOM</b><span>Development prototype · Built on the open agentic web specification.</span><span>Original newsroom illustration attribution retained. <a href="./free-evaluation.html">Free-only model validation ↗</a></span></footer>
+</body>
+</html>

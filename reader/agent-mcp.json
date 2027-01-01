@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "reader_agent",
+  "network": "reader",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "Static browser demo"
+}

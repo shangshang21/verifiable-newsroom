@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4efdf">
+  <meta name="description" content="An independent reader desk for the Open Agentic Web. Read the fictional public wire or verify a local evidence package's structure and SHA-256 integrity.">
+  <title>Independent Reader Desk</title>
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./reader.css">
+</head>
+<body>
+  <a class="skip" href="#reader-desk">Skip to reader desk</a>
+  <header class="mast">
+    <a class="brand" href="#top" aria-label="Independent Reader Desk, home"><b>R<span>.</span>D<span>.</span></b><span class="brand-name">INDEPENDENT<br>READER DESK</span></a>
+    <nav aria-label="Reader desk navigation"><a href="#public-read">Public wire</a><a href="#package-check">Check file</a><a href="#reader-agent">Agents</a></nav>
+    <span class="local-edition"><i aria-hidden="true"></i> PUBLIC READER EDITION</span>
+  </header>
+  <main id="top">
+    <section class="reader-hero" aria-labelledby="reader-heading">
+      <div class="hero-copy">
+        <span class="label hero-kicker">OPEN AGENTIC WEB / INDEPENDENT PEER</span>
+        <h1 id="reader-heading">A reader,<br>another <em>newsroom.</em></h1>
+        <p class="lede">A story should be readable on another desk, with its evidence still attached.</p>
+        <div class="hero-actions"><a class="ink-link" href="#public-read">Read the wire · no key <span aria-hidden="true">↘</span></a><a class="text-link" href="#package-check">Check a receipt or edition <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <aside class="edition-boundary" aria-label="Reader desk boundaries">
+        <div class="boundary-mast"><span>R.D. / FIELD NOTES</span><span>PUBLIC PEER</span></div>
+        <h2>Public evidence.<br>Private work.</h2>
+        <p>This independent desk can call The Verifiable Newsroom's fixed public fictional sample after consent. It cannot retrieve a visitor's private drafts.</p>
+        <div class="boundary-rows"><span><b>01.</b> Public read only after consent.</span><span><b>02.</b> File verification stays in this browser.</span><span><b>03.</b> Live model calls require authorization.</span></div>
+      </aside>
+    </section>
+    <aside class="desk-strip" aria-label="Reader access modes"><span><b>01</b> Public protocol read / no key</span><span><b>02</b> Local file check / no key</span><span><b>03</b> Live agents / key required</span></aside>
+    <section class="reader-desk" id="reader-desk" aria-label="Reader tools">
+      <div class="section-head"><div><span class="label">THE RECEIVING DESK</span><h2>Read. Check. Decide<span>.</span></h2></div><p>Read the public packet, inspect its quotes, download a receipt, and check it locally. Neither check establishes identity or factual truth.</p></div>
+      <div class="desk-papers">
+        <section class="paper card" id="public-read" aria-labelledby="read-title">
+          <div class="paper-heading"><span class="label">01 / KEYLESS PROTOCOL READ</span><h2 id="read-title">Read the public wire.</h2></div>
+          <p>Contact the newsroom's public read-only action bridge with an empty request. This is a deterministic action, not an AI-generated answer. Expand each linked claim to see the exact quotation in context.</p>
+          <div class="origin-slip"><span class="label">WIRE DESTINATION / PUBLIC</span><p><a href="https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/">The Verifiable Newsroom, public wire <span aria-hidden="true">↗</span></a></p><code>read_public_edition({})</code></div>
+          <button type="button" id="read-edition" class="ink">Review public read request <span aria-hidden="true">↗</span></button>
+          <p id="read-status" class="status" role="status">Not contacted.</p>
+          <article id="read-result" aria-live="polite" aria-label="Received public packet"></article>
+        </section>
+        <section class="paper card" id="package-check" aria-labelledby="package-title">
+          <div class="paper-heading"><span class="label">02 / LOCAL EVIDENCE PACKAGE</span><h2 id="package-title">Check the edition in your hands.</h2></div>
+          <p>Select a newsroom evidence package or a public read receipt downloaded from this desk. This browser reads it locally (256 KiB file limit; 64 KiB canonical payload limit). Nothing is uploaded, stored, or sent to an agent.</p>
+          <div class="file-desk">
+            <label for="package-file">Choose edition or receipt JSON</label>
+            <input id="package-file" type="file" accept=".json,application/json">
+          </div>
+          <p id="package-status" class="status" role="status">No file selected.</p>
+          <div id="package-receipt" hidden aria-live="polite">
+            <div class="receipt-heading"><span class="label" id="package-kind">LOCAL CHECK RECEIPT</span><span class="receipt-scope">STRUCTURE + INTEGRITY ONLY</span></div>
+            <p class="label">Matching digest / SHA-256</p>
+            <code id="package-digest"></code>
+            <p id="package-observation" hidden></p>
+            <p>Scope: structure and integrity only. This package's parsed payload matches the included digest. JSON whitespace and object-key order are not part of the digest. It is not an identity signature, proof of a publisher, or proof that any claim or source is true. A modified package can be rehashed by anyone.</p>
+          </div>
+          <p class="caution"><small>Integrity does not establish authenticity or fact verification.</small></p>
+        </section>
+      </div>
+    </section>
+    <section class="reader-agent card" id="reader-agent" aria-labelledby="agent-title">
+      <div class="section-head"><div><span class="label">03 / AGENT-ASSISTED INQUIRY</span><h2 id="agent-title">Ask a reader agent<span>.</span></h2></div><a class="text-link" href="./agent-manifest.json">View open manifest <span aria-hidden="true">↗</span></a></div>
+      <div class="agent-intro">
+        <p>With your own authorized provider configuration, the browser runtime asks the newsroom's agent only after your consent. Its request is about the fictional sample only. No access to private drafts or publishing.</p>
+        <p class="privacy-note"><b>Authorized model key required for live AI.</b> Provider usage limits and charges may apply. Do not paste secrets into the conversation. The public read and file checker work without a model key.</p>
+      </div>
+      <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+    </section>
+  </main>
+  <footer><b>INDEPENDENT READER DESK</b><span>Open Agentic Web / Independent Reader</span><span>Not an authenticated publisher or an independent fact-checker.</span></footer>
+  <dialog id="read-consent" aria-labelledby="consent-title">
+    <div class="dialog-mast"><span class="label">EXPLICIT PEER CONSENT</span><span class="label">READ ONLY</span></div>
+    <h2 id="consent-title">Read the newsroom's public sample?</h2>
+    <dl class="consent-facts">
+      <dt>Destination:</dt><dd><code>https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site</code></dd>
+      <dt>Action:</dt><dd><code>read_public_edition</code></dd>
+      <dt>Arguments:</dt><dd><code>{}</code></dd>
+    </dl>
+    <p>No message, visitor details, or credentials are included.</p>
+    <div class="flow"><button type="button" id="read-confirm" class="ink">Allow this read</button><button type="button" id="read-cancel" class="secondary" autofocus>Cancel</button></div>
+  </dialog>
+  <script type="module" src="./peer-read.js"></script>
+  <script type="module" src="./file-verify.mjs"></script>
+  <script type="module">import{boot}from "./runtime/index.js";boot("#agent-app",{originUrl:new URL("./",location.href).href,sandboxWorkerUrl:new URL("./runtime/sandbox-worker.js",location.href).href})</script>
+</body>
+</html>

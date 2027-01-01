@@ -1,0 +1,6 @@
+/dist/
+/.reference/
+__pycache__/
+*.pyc
+.env
+*.local

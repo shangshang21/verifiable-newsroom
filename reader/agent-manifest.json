@@ -1,0 +1,75 @@
+{
+  "actions": {
+    "agentTools": [
+      "read_newsroom_link"
+    ],
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "reader_agent",
+    "network": "reader",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "Static browser demo"
+  },
+  "allowed_peers": [
+    "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site"
+  ],
+  "brand": "Independent Reader Desk",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "reader",
+          "reader_agent"
+        ],
+        "front_man": "reader_agent",
+        "network": "reader",
+        "url": "reader"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Read the newsroom's public fictional evidence packet with your consent.",
+      "front_man": "reader_agent",
+      "hocon": "./reader.network.json",
+      "name": "reader",
+      "sample_queries": [
+        "Ask the newsroom which days the fictional library stays open late."
+      ],
+      "tags": [
+        "evidence",
+        "peer-demo"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "Public evidence read only. Visitor consent is required before contacting the newsroom."
+  },
+  "theme": {
+    "primary": "#172a2b"
+  }
+}

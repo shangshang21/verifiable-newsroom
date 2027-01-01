@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://openrouter.ai; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Free-only model test | The Verifiable Newsroom</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#213431;background:#f4f0e7}body{margin:0}main{max-width:740px;margin:3rem auto;padding:1.5rem}h1{font-family:Georgia,serif;line-height:1.15;font-size:clamp(2rem,6vw,3.4rem);margin:.5rem 0}.eyebrow{font-size:.78rem;letter-spacing:.2em;font-weight:700}aside{border:1px solid #99a095;background:#faf8ef;padding:1rem;border-radius:.5rem}label{display:flex;gap:.65rem;margin:1rem 0}button{font:inherit;border:1px solid #233f3b;border-radius:4px;background:#233f3b;color:white;padding:.65rem .9rem;margin:.2rem;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:#214f42}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #99a095;padding:1rem 0;font-size:.85rem}small{display:block}#status{font-weight:bold}
+</style></head><body><main id="free-evaluation">
+<p class="eyebrow">THE VERIFIABLE NEWSROOM · PUBLIC FIXTURE LAB</p><h1>Free-only model validation</h1>
+<p>Test the actual newsroom agent specifications and pinned organizer runner against the fixed fictional Riverside Library sample. No private drafts, account information, personal prompts, publication, or live source browsing are used.</p>
+<aside><strong>Cost and authorization boundary</strong><ul>
+<li>Only <code>google/gemma-4-31b-it:free</code>, at most 12 model requests; stop rather than retry or switch models. A rate-limit response identifies which request stage failed; any Retry-After value is informational only.</li>
+<li>OpenRouter authorization requests a dedicated one-hour key with a maximum USD $0.01 credit cap. This is not a purchase or permission to spend; this test blocks nonzero model rates and checks reported usage.</li>
+<li>The API key never enters app persistence, the URL, this site's server, or the output. Closing/reloading the page clears the key. OAuth state/verifier are session-local for at most ten minutes.</li>
+<li>Use a workspace with no paid default plugins or paid presets. Review <a href="https://openrouter.ai/settings/plugins" target="_blank" rel="noopener noreferrer">OpenRouter plugin settings</a> before authorizing. Do not disable required security controls; stop if a paid default or required plugin is active.</li>
+</ul></aside>
+<p>On OpenRouter, confirm the requested credit cap and one-hour expiry. Stop if the provider requires a deposit, payment, or unavailable account/region.</p>
+<label><input type="checkbox" id="confirm"> <span>I authorize a free-only test of this fictional public sample and have checked that this workspace has no paid default plugins or presets. No credit purchase or paid request is authorized.</span></label>
+<button id="approve" disabled>Authorize a dedicated test key</button>
+<button id="run" disabled>Run fixed public sample</button>
+<button id="clear" disabled>Clear key locally</button>
+<p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage or revoke the dedicated key at OpenRouter ↗</a></p>
+<p id="status" role="status" aria-live="polite">Not authorized. No model call has been made.</p>
+<pre id="result" aria-label="Test result"></pre>
+<small>This is a limited live transport and agent-role test, not a blinded accuracy benchmark or full official checker pass.</small>
+<p><a href="./">Return to the newsroom</a></p>
+</main><script type="module" src="./free-evaluation.mjs"></script></body></html>

@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "editor",
+  "network": "newsroom",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "This static bundle has a browser runtime and an explicit public action bridge, not a server-side MCP facade."
+}

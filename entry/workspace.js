@@ -1,0 +1,151 @@
+import { Newsroom, PUBLIC_EDITION, restoreLocalState, sourceChannel, sourceCanLink, hasLeadClaims } from "./core.mjs";
+import { createEditionEnvelope, canonicalJSON } from "./edition-integrity.mjs";
+import { NASA_CASE } from "./public-test-sources.mjs";
+import { bindCaseArchive } from "./case-archive-ui.mjs";
+export const workspace = new Newsroom();
+const key="verifiable-newsroom-v1";
+let exportInProgress=false;
+const channelLabel={primary:"PRIMARY RECORD DOMAIN",reporting:"NEWS REPORTING DOMAIN",lead:"COMMUNITY LEAD — NOT EVIDENCE",unclassified:"MANUAL SOURCE — REVIEW ORIGIN"};
+const emptyCase = s => !s.topic&&!s.sources.length&&!s.claims.length&&!s.issues.length&&!s.events.length&&!s.approval&&!s.version;
+export function startGuidedReview(desk) {
+  if(!emptyCase(desk.state))return {ok:false,reason:"A working copy already exists. Save it and reset the desk before starting the challenge."};
+  const draft=new Newsroom();
+  const topic=draft.setTopic(PUBLIC_EDITION.title+" [fictional review challenge]");
+  if(!topic.ok)return topic;
+  for(const source of PUBLIC_EDITION.sources){const r=draft.addSource(source);if(!r.ok)return r}
+  for(const claim of PUBLIC_EDITION.claims){const r=draft.addClaim(claim);if(!r.ok)return r}
+  const issue=draft.addIssue({kind:"needs-verification",description:"Check that the proposed article describes a temporary trial rather than a permanent opening-hours change. Compare the first linked claim with the full board record; note why the wording is accurate or what must change.",sourceId:PUBLIC_EDITION.claims[0].sourceId,quote:PUBLIC_EDITION.claims[0].quote});
+  if(!issue.ok)return issue;
+  desk.state=draft.getState();return {ok:true};
+}
+export function guidedReviewStatus(s) {
+  if(emptyCase(s))return "No case loaded.";
+  const open=s.issues.filter(i=>i.status==="open").length;
+  const gate=hasLeadClaims(s)||open?"RELEASE BLOCKED":s.approval?.version===s.version?"APPROVED LOCALLY":"HUMAN APPROVAL PENDING";
+  return s.sources.length+" sources · "+s.claims.length+" linked claims · "+open+" open issue"+(open===1?"":"s")+" · "+gate;
+}
+const approvedPayload = s => ({topic:s.topic,claims:s.claims,sources:s.sources,issues:s.issues,approval:s.approval});
+/** Export only the same still-approved local revision. Keep the synchronous core API;
+ * it records a successful export only after the digest and final guard both pass.
+ */
+export async function prepareReviewedExport(desk,createEnvelope=createEditionEnvelope) {
+  const initialState=desk.state,initialApproval=initialState.approval;
+  if(!initialApproval||initialApproval.version!==initialState.version||initialState.issues.some(i=>i.status==="open")||hasLeadClaims(initialState))return {ok:false,reason:"Human approval is needed for this exact version."};
+  const snapshot=approvedPayload(desk.getState());
+  const snapshotJSON=canonicalJSON(snapshot);
+  const changed=()=>desk.state!==initialState||desk.state.approval!==initialApproval||desk.state.version!==initialApproval.version||canonicalJSON(approvedPayload(desk.getState()))!==snapshotJSON;
+  const stale=()=>({ok:false,reason:"The draft or its approval changed during checksum generation. Review and export again."});
+  try {
+    const envelope=await createEnvelope(snapshot);
+    if(changed())return stale();
+    let committed=false;
+    return {ok:true,commit(){
+      // Caller invokes synchronously just before the download click. A failed digest
+      // or stale approval never leaves a misleading export entry in the journal.
+      if(committed)return {ok:false,reason:"This prepared export was already used."};
+      committed=true;
+      if(changed())return stale();
+      const recorded=desk.exportEdition();if(!recorded.ok)return recorded;
+      return {ok:true,envelope};
+    }};
+  } catch(e){return {ok:false,reason:e instanceof Error?e.message:"Edition checksum generation failed."}}
+}
+try {const saved=restoreLocalState(JSON.parse(localStorage.getItem(key)||"null"));if(saved)workspace.state=saved;} catch{}
+const $=id=>document.getElementById(id), el=(tag,text,klass)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(klass)e.className=klass;return e;};
+function notify(msg,tone="info"){const e=$("notice");if(e){e.textContent=msg;e.dataset.tone=tone;}}
+function persist(){try{localStorage.setItem(key,JSON.stringify(workspace.getState()))}catch{}}
+function fillSources(select,sources,allowBlank=false){
+  if(!select)return;
+  const previous=select.value;
+  const options=sources.map(x=>{const e=el("option",x.id+" · "+x.title);e.value=x.id;return e});
+  if(allowBlank){const blank=el("option","No citation yet");blank.value="";options.unshift(blank)}
+  select.replaceChildren(...options);
+  if(options.some(x=>x.value===previous))select.value=previous;
+}
+function renderArchive(){
+  const s=workspace.getState(),search=($("archive-query")?.value||"").trim().toLowerCase();
+  const terms=search.split(/\s+/).filter(Boolean);
+  const matching=s.events.filter(e=>terms.every(t=>(String(e.seq).padStart(3,"0")+" "+e.at+" "+e.action+" "+e.detail).toLowerCase().includes(t))).reverse();
+  if($("archive-count"))$("archive-count").textContent=`${matching.length} of ${s.events.length} retained entries · UTC timestamps`;
+  const events=$("events");if(!events)return;
+  events.replaceChildren(...matching.map(e=>{const li=el("li");const time=el("time",e.at.slice(0,16).replace("T"," ")+" UTC");time.dateTime=e.at;li.append(time,el("span",String(e.seq).padStart(3,"0")+" · "+e.detail));return li}));
+  if(search&&!matching.length)events.append(el("li","No matching entries."));
+}
+function renderIssues(s){
+  const list=$("review-issues"),summary=$("issue-summary");if(!list||!summary)return;
+  const open=s.issues.filter(x=>x.status==="open").length;
+  summary.textContent=open?`${open} open review ${open===1?"issue":"issues"} — release blocked`:`${s.issues.length} issue${s.issues.length===1?"":"s"} recorded · no open blockers`;
+  summary.dataset.status=open?"open":"clear";
+  list.replaceChildren();
+  for(const x of [...s.issues].reverse()){
+    const d=el("article",undefined,"review-issue");d.dataset.status=x.status;d.dataset.issueId=x.id;
+    d.append(el("span",`${x.id} / ${x.kind==="contradiction"?"CONTRADICTION":"NEEDS VERIFICATION"} / ${x.status.toUpperCase()}`,"eyebrow"),el("p",x.description));
+    if(x.sourceId){d.append(el("span",x.sourceId+" / REVIEW EVIDENCE","eyebrow"),el("blockquote",x.quote))}
+    if(x.status==="open"){
+      const f=el("form",undefined,"resolve-issue-form"),label=el("label","Human resolution · explain your evidence and edits"),reason=el("textarea");reason.id="resolve-"+x.id;label.htmlFor=reason.id;reason.maxLength=500;reason.minLength=10;reason.required=true;reason.rows=2;reason.placeholder="Why can this issue be closed?";label.append(reason);const b=el("button","Resolve after review");b.type="submit";f.append(label,b);f.addEventListener("submit",e=>{e.preventDefault();show(workspace.resolveIssue(x.id,reason.value))});d.append(f);
+    }else d.append(el("span",`RESOLVED IN REV ${String(x.resolvedVersion).padStart(3,"0")}`,"eyebrow"),el("p",x.resolution));
+    list.append(d);
+  }
+  if(!s.issues.length)list.append(el("p","No review issues yet. Exact quotation alone does not prove a claim; record contradictory or missing evidence here.","muted"));
+}
+function syncIssueForm(){const kind=$("issue-kind"),source=$("issue-source"),quote=$("issue-quote");if(!kind||!source||!quote)return;const both=kind.value==="contradiction"||source.value!==""||quote.value.trim()!=="";source.required=both;quote.required=both;}
+export function refresh(){
+  if(!$("topic-status"))return;
+  const s=workspace.getState();persist();
+  if($("guided-review-status"))$("guided-review-status").textContent=guidedReviewStatus(s);
+  $("topic-status").textContent=s.topic||"Untitled investigation";
+  $("source-num").textContent=String(s.sources.length).padStart(2,"0");
+  $("claim-num").textContent=String(s.claims.length).padStart(2,"0");
+  $("version").textContent="REV "+String(s.version).padStart(3,"0");
+  const open=s.issues.filter(x=>x.status==="open").length,leadClaims=hasLeadClaims(s);
+  $("review-state").textContent=leadClaims?"LEAD CLAIMS — REVIEW BLOCKED":s.approval?"APPROVED LOCALLY":open?`${open} OPEN — REVIEW BLOCKED`:"HUMAN REVIEW PENDING";
+  $("approve").disabled=!s.topic||!s.claims.length||open>0||leadClaims; $("export").disabled=exportInProgress||!s.approval||open>0||leadClaims;$("export-md").disabled=!s.approval||open>0||leadClaims;
+  const sources=$("source-list"); sources.replaceChildren();
+  for(const x of s.sources){const d=el("details");d.append(el("summary",x.id+" / "+x.title));d.append(el("p",x.text));const channel=sourceChannel(x.url),badge=el("span",channelLabel[channel],"channel-label "+channel);d.dataset.channel=channel;d.append(badge);if(x.url){const a=el("a",x.url);a.href=x.url;a.rel="noopener noreferrer";a.target="_blank";d.append(a)} sources.append(d);}
+  if(!s.sources.length)sources.append(el("p","No sources yet. Add a source excerpt or load the clearly labelled sample.","muted"));
+  fillSources($("claim-source"),s.sources.filter(sourceCanLink));fillSources($("issue-source"),s.sources,true);syncIssueForm();
+  const claims=$("claim-list");claims.replaceChildren();
+  for(const [i,c] of s.claims.entries()){const d=el("article",undefined,"claim");d.append(el("span",c.sourceId+" / EVIDENCE LINK","eyebrow"),el("h3",c.claim),el("blockquote",c.quote));let b=el("button","Remove");b.type="button";b.addEventListener("click",()=>{workspace.removeClaim(i);refresh()});d.append(b);claims.append(d)}
+  if(!s.claims.length)claims.append(el("p","No linked claims yet. An exact source quotation is required.","muted"));
+  const brief=$("brief-preview");brief.replaceChildren(el("h3",s.topic||"Untitled investigation"),el("p",s.approval?"Reviewed in this browser; not publicly published.":"Working draft — human review pending.","muted"));
+  for(const c of s.claims)brief.append(el("p",c.claim+" ["+c.sourceId+"]"));
+  if(s.claims.length){brief.append(el("h3","Sources"));const list=el("ul");for(const id of new Set(s.claims.map(x=>x.sourceId))){const source=s.sources.find(x=>x.id===id);const li=el("li",id+" — "+source.title);if(source.url){const a=el("a"," · Original source");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a)}list.append(li)}brief.append(list)}
+  renderIssues(s);renderArchive();
+  if(leadClaims)brief.append(el("p","Community-lead claims must be removed and replaced with independently corroborated evidence before approval.","caution"));
+  if(open)brief.append(el("p",`${open} unresolved review ${open===1?"issue blocks":"issues block"} this draft from release.`,"caution"));
+}
+function show(result){notify(result.ok?"Saved in this browser.":result.reason,result.ok?"success":"error");if(result.ok)refresh()}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("topic-form").addEventListener("submit",e=>{e.preventDefault();show(workspace.setTopic($("topic").value))});
+  const syncSourceHint=()=>{
+    const url=$("source-url").value.trim(),kind=sourceChannel(url),target=$("source-url-hint");
+    target.textContent=!url?"Prefer the original dated page. Domain hints are not identity or fact verification.":kind==="lead"?"Community lead: you can file it for investigation, but it cannot be linked as factual evidence.":channelLabel[kind]+" · This domain hint does not verify the content.";
+    target.dataset.channel=kind;
+  };
+  $("source-url").addEventListener("input",syncSourceHint);
+  $("source-form").addEventListener("submit",e=>{e.preventDefault();const r=workspace.addSource({title:$("source-title").value,url:$("source-url").value,text:$("source-text").value});show(r);if(r.ok){e.target.reset();syncSourceHint()}});
+  $("claim-form").addEventListener("submit",e=>{e.preventDefault();const r=workspace.addClaim({claim:$("claim-text").value,sourceId:$("claim-source").value,quote:$("quote-text").value});show(r);if(r.ok)e.target.reset()});
+  $("issue-form")?.addEventListener("submit",e=>{e.preventDefault();const r=workspace.addIssue({kind:$("issue-kind").value,description:$("issue-description").value,sourceId:$("issue-source").value,quote:$("issue-quote").value});show(r);if(r.ok){e.target.reset();syncIssueForm()}});
+  $("issue-kind")?.addEventListener("change",syncIssueForm);$("issue-source")?.addEventListener("change",syncIssueForm);$("issue-quote")?.addEventListener("input",syncIssueForm);
+  $("archive-query")?.addEventListener("input",renderArchive);
+  $("guided-review-start")?.addEventListener("click",()=>{const r=startGuidedReview(workspace);if(!r.ok){$("guided-review-status").textContent=r.reason;return}refresh();notify("Fictional review challenge loaded. The release is blocked until you resolve the recorded review issue.","success");window.location.hash="claim-ledger"});
+  $("sample").addEventListener("click",()=>{if(workspace.state.sources.length||workspace.state.claims.length||workspace.state.issues.length){notify("The sample is only available in an empty workspace; use Reset first.");return}workspace.setTopic(PUBLIC_EDITION.title+" [fictional sample]");for(const s of PUBLIC_EDITION.sources)workspace.addSource(s);for(const c of PUBLIC_EDITION.claims)workspace.addClaim(c);refresh();notify("Loaded fictional sources and evidence links. Review them before approval.");});
+  $("real-case").addEventListener("click",()=>{if(workspace.state.sources.length||workspace.state.claims.length||workspace.state.issues.length){notify("The test case is only available in an empty workspace; use Reset first.");return}workspace.setTopic(NASA_CASE.title);for(const source of NASA_CASE.sources)workspace.addSource(source);refresh();notify("Loaded real dated source excerpts. No claims were prefilled: ask the reviewer or link evidence yourself.");});
+  $("approve").addEventListener("click",()=>{show(workspace.approve(workspace.state.version))});
+  bindCaseArchive({workspace,refresh,notify,currentKey:key});
+  $("export").addEventListener("click",async()=>{
+    if(exportInProgress)return;
+    exportInProgress=true;$("export").disabled=true;notify("Preparing the edition SHA-256 checksum locally…");
+    try {
+      const prepared=await prepareReviewedExport(workspace);
+      if(!prepared.ok){notify(prepared.reason,"error");return}
+      const r=prepared.commit();if(!r.ok){notify(r.reason,"error");return}
+      const url=URL.createObjectURL(new Blob([JSON.stringify(r.envelope,null,2)],{type:"application/json"}));
+      const a=el("a");a.href=url;a.download="reviewed-edition.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      notify("Reviewed local edition exported with SHA-256. Integrity only; not a signature or publication.","success");
+    } catch {notify("The reviewed edition could not be downloaded.","error")}
+    finally {exportInProgress=false;refresh()}
+  });
+  $("export-md").addEventListener("click",()=>{const r=workspace.exportEdition();if(!r.ok){notify(r.reason);return}const ed=r.edition;const plain=x=>String(x).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m]).replace(/[\\`*_{}\[\]()#+.!|~-]/g,m=>"\\"+m);const md="# "+plain(ed.topic)+"\n\nReviewed locally; not published. Exact citation checks do not prove truth.\n\n"+ed.claims.map(c=>"- "+plain(c.claim)+" ["+c.sourceId+"]\n  > "+plain(c.quote).replace(/\n/g,"\n  > ")).join("\n\n")+"\n\n## Sources\n"+ed.sources.map(s=>"- "+s.id+": "+plain(s.title)+" "+plain(s.url)).join("\n")+"\n\n## Review record\n"+ed.issues.map(i=>"- "+i.id+" ("+i.kind+"): "+plain(i.description)+(i.sourceId?" ["+i.sourceId+"] — "+plain(i.quote):"")+"\n  Resolution: "+plain(i.resolution)+" (REV "+i.resolvedVersion+")").join("\n");const url=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));const a=el("a");a.href=url;a.download="reviewed-brief.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);refresh();notify("Reviewed brief exported locally, not published.");});
+  refresh();
+})

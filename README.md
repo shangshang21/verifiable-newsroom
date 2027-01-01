@@ -1,2 +1,55 @@
-# verifiable-newsroom
-A human-governed, evidence-linked newsroom and independent reader desk for the Open Agentic Web Challenge.
+# The Verifiable Newsroom
+**Human-governed editorial work. Evidence that can travel.**
+
+An independent two-site prototype for the Open Agentic Web Challenge.
+An editor links claims to quoted evidence, handles open questions, and explicitly
+approves a version before exporting it. A separate reader desk can consent to
+a read of the fixed public sample and verify a portable evidence receipt.
+
+- [Newsroom](https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/)
+- [Independent Reader Desk](https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/)
+
+## Try it without a key
+1. Open the newsroom and start the guided review. Resolve the disputed claim
+   with a rationale, then approve and export the reviewed edition.
+2. Open the reader, request the public sample, and explicitly consent to the
+   cross-site read. Inspect a cited passage and download the receipt.
+3. Re-import the receipt locally to check structure and SHA-256 integrity.
+
+The fixed public sample is fictional and read-only. Local cases never become
+the public sample automatically. A checksum is not a signature, evidence of
+a network event, proof of publisher identity, or proof that claims are true.
+The historical NASA source exercise is distinctly labeled.
+
+## Rebuild the exact published source
+Requirements: Python 3.10+, Git, Node 22+. No API key is needed for the build.
+The reference runtime is not vendored; build.py clones the pinned organizer
+source into .reference or accepts an existing checkout with --reference.
+All copied public site bytes are verified against release-manifest.json, and
+the two self-contained Worker modules are generated into dist/.
+
+```sh
+python3 scripts/build.py
+node --test dist/test/entry/tests/*.test.mjs dist/test/reader/tests/*.test.mjs
+```
+
+You can instead create a local copy of the two complete static directories at
+dist/newsroom/public and dist/reader/public. To serve them, use the Worker
+modules at dist/{newsroom,reader}/worker.mjs, which set the required CSP and
+CORS headers. The published peer origins are deliberately fixed; independent
+hosting requires reviewing and updating the paired origin allowlists and
+regenerating the manifest rather than pretending local peers are the public ones.
+
+## Privacy and evaluation
+The deterministic guided review and public reader do not require a model key.
+The separate free evaluation page uses an explicit fixed free-model lane with no
+paid fallback; its provider key is held in page memory. The general organizer
+BYOK runtime is separate and may use browser session/local storage or cookies
+for authorized provider profiles; requests are sent to the selected model
+provider. Use only keys you control and clear the provider profile on shared
+devices. This repository contains no keys.
+
+**Status:** public prototype with locally verified behavior; official conformance
+has not yet been confirmed and live model evaluation is not yet established.
+No claims of winning, formal qualification, or human-efficiency evidence are made.
+See [license](LICENSE) and [third-party notice](THIRD_PARTY.md).

@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "reader",
+        "reader_agent"
+      ],
+      "front_man": "reader_agent",
+      "network": "reader",
+      "url": "reader"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

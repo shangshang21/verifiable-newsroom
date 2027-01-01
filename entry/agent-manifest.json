@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "agentTools": [
+      "read_public_edition",
+      "read_workspace",
+      "record_topic",
+      "link_claim",
+      "flag_issue"
+    ],
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "editor",
+    "network": "newsroom",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This static bundle has a browser runtime and an explicit public action bridge, not a server-side MCP facade."
+  },
+  "allowed_peers": [],
+  "brand": "The Verifiable Newsroom",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "newsroom",
+          "editor"
+        ],
+        "front_man": "editor",
+        "network": "newsroom",
+        "url": "newsroom"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "An evidence desk that retrieves source excerpts, links claims to exact quotations, and composes a human-reviewed draft.",
+      "front_man": "editor",
+      "hocon": "./newsroom.network.json",
+      "name": "newsroom",
+      "sample_queries": [
+        "What does the fictional public edition say about the library pilot?",
+        "What source excerpts are available in my local workspace?",
+        "Set my local case topic to Library evening hours.",
+        "Review the sources in my local case, and link a claim to its exact quotation.",
+        "Publish my local draft to a news site."
+      ],
+      "tags": [
+        "agentified-website",
+        "newsroom",
+        "evidence",
+        "human-review"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "No outbound peer connections. Inbound bridge shares only the fixed fictional publicly displayed sample with the authorized Reader origin."
+  },
+  "theme": {
+    "primary": "#172a2b"
+  }
+}

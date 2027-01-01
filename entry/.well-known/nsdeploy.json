@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "newsroom",
+        "editor"
+      ],
+      "front_man": "editor",
+      "network": "newsroom",
+      "url": "newsroom"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

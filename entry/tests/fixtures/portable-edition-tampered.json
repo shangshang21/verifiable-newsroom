@@ -1,0 +1,41 @@
+{
+  "approval": {
+    "at": "2026-12-31T00:00:00.000Z",
+    "version": 5
+  },
+  "claims": [
+    {
+      "claim": "The fictional pilot lasts six weeks.",
+      "quote": "The fictional library pilot lasts six weeks.",
+      "sourceId": "S1",
+      "status": "evidence-linked"
+    }
+  ],
+  "issues": [
+    {
+      "createdVersion": 4,
+      "description": "Do not mistake trial for permanence.",
+      "id": "I4",
+      "kind": "contradiction",
+      "quote": "No permanent change was approved.",
+      "resolution": "Test fixture checked and retained only the pilot claim.",
+      "resolvedVersion": 5,
+      "sourceId": "S1",
+      "status": "resolved"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "text": "The fictional library pilot lasts six weeks. No permanent change was approved.",
+      "title": "Invented minutes for test",
+      "url": ""
+    }
+  ],
+  "topic": "Portable checksum best — fictional library only",
+  "integrity": {
+    "schema": "verifiable-newsroom.edition.v1",
+    "algorithm": "SHA-256",
+    "digest": "807e3bac45a5069394c3a2a04f5da21fab38d69d1762b2409ef684a69d2b1183"
+  }
+}
