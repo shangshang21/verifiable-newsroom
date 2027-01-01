@@ -143,9 +143,16 @@
     }
   },
   "format": "release-prep.v1",
-  "fullConformanceStatus": "NOT_VERIFIED_CURRENT_RELEASE",
+  "fullConformanceStatus": "PASS_BOTH_NO_KEY_REAL_MODEL_SKIPPED",
   "newsroomUrl": "https://verifiable-newsroom-lab.mythic-apple-7097.chatgpt.site/",
   "offlineExample": false,
   "organizerRuntimeCommit": "9211d76cf2d532b027127bc1aca3ef78b112964b",
-  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/"
+  "readerUrl": "https://verifiable-reader-desk.mythic-apple-7097.chatgpt.site/",
+  "officialConformance": {
+    "runUrl": "https://github.com/shangshang21/verifiable-newsroom/actions/runs/53103529085",
+    "twoSitesPass": true,
+    "realModelRequestMade": false,
+    "realModelFault": "no-key-set",
+    "formalEntrantQualification": "not_confirmed"
+  }
 }
